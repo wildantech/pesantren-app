@@ -10,7 +10,46 @@
         <p>Anda dapat mengelola hal-hal berikut:</p>
     </div>
 </div>
+<div class="row mt-5">
+    <div class="col-12">
+        <h3 class="mb-3">Jadwal Mengajar Hari Ini</h3>
 
+        @isset($jadwalHariIni)
+            @if ($jadwalHariIni->isEmpty())
+                <div class="alert alert-info">Tidak ada jadwal mengajar untuk hari ini.</div>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Jam</th>
+                                <th>Kelas</th>
+                                <th>Mata Pelajaran</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($jadwalHariIni as $jadwal)
+                                <tr>
+                                    <td>{{ $jadwal->jam_mulai }} - {{ $jadwal->jam_selesai }}</td>
+                                    <td>{{ $jadwal->kelas->nama_kelas ?? '-' }}</td>
+                                    <td>{{ $jadwal->mataPelajaran->nama_mapel ?? '-' }}</td>
+                                    <td>
+                                        <a href="{{ route('ustadz.presensi.form', $jadwal->id) }}" class="btn btn-sm btn-primary">
+                                            Isi Presensi
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        @else
+            <div class="alert alert-warning">Data jadwal belum tersedia atau belum dikirim dari controller.</div>
+        @endisset
+    </div>
+</div>
 <div class="row g-4 mb-4">
     <div class="col-md-6 col-lg-4">
         <div class="card shadow-sm h-100">
@@ -68,44 +107,5 @@
     </div>
 </div>
 
-<div class="row mt-5">
-    <div class="col-12">
-        <h3 class="mb-3">Jadwal Mengajar Hari Ini</h3>
 
-        @isset($jadwalHariIni)
-            @if ($jadwalHariIni->isEmpty())
-                <div class="alert alert-info">Tidak ada jadwal mengajar untuk hari ini.</div>
-            @else
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Jam</th>
-                                <th>Kelas</th>
-                                <th>Mata Pelajaran</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($jadwalHariIni as $jadwal)
-                                <tr>
-                                    <td>{{ $jadwal->jam_mulai }} - {{ $jadwal->jam_selesai }}</td>
-                                    <td>{{ $jadwal->kelas->nama_kelas ?? '-' }}</td>
-                                    <td>{{ $jadwal->mataPelajaran->nama_mapel ?? '-' }}</td>
-                                    <td>
-                                        <a href="{{ route('ustadz.presensi.form', $jadwal->id) }}" class="btn btn-sm btn-primary">
-                                            Isi Presensi
-                                        </a>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
-        @else
-            <div class="alert alert-warning">Data jadwal belum tersedia atau belum dikirim dari controller.</div>
-        @endisset
-    </div>
-</div>
 @endsection

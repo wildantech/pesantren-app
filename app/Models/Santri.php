@@ -27,19 +27,19 @@ class Santri extends Model
         'kelas_id',
         'asrama_id',
         'foto_profil',
+        'wali_id', // KOREKSI UTAMA: Tambahkan wali_id ke fillable
     ];
 
     protected $casts = [
         'tanggal_lahir' => 'date',
     ];
 
-
+    // Relasi: Santri (one) to User (one) - Akun login santri
     public function user()
-{
-    // Ini menunjukkan bahwa tabel 'santri' memiliki kolom 'user_id'
-    // yang merupakan foreign key ke tabel 'users'.
-    return $this->belongsTo(User::class, 'user_id');
-}
+    {
+        return $this->belongsTo(User::class, 'user_id'); // Menggunakan 'user_id' secara eksplisit
+    }
+
     // Relasi: Santri (many) to Kelas (one)
     public function kelas()
     {
@@ -52,12 +52,13 @@ class Santri extends Model
         return $this->belongsTo(Asrama::class);
     }
 
-    // Relasi: Santri (one) to Wali (one)
+    // Relasi: Santri (many) to Wali (one)
+    // KOREKSI UTAMA: Mengubah relasi agar menunjuk ke model Wali::class
+    // Ini berarti 'wali_id' di tabel 'santri' merujuk ke 'id' di tabel 'wali'.
     public function wali()
-{
-    return $this->belongsTo(User::class, 'wali_user_id');
-}
-
+    {
+        return $this->belongsTo(Wali::class, 'wali_id');
+    }
 
     // Relasi: Santri (one) to Pembayaran (many)
     public function pembayaran()
@@ -84,14 +85,8 @@ class Santri extends Model
     }
 
     // Relasi: Santri (one) to Nilai (many)
-   // Di app/Models/Santri.php
-public function nilai()
-{
-    return $this->hasMany(\App\Models\Nilai::class);
-}
-
-
-
-    // Relasi polimorfik untuk User
-    
+    public function nilai()
+    {
+        return $this->hasMany(Nilai::class);
+    }
 }

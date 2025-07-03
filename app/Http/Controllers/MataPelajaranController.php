@@ -73,7 +73,7 @@ class MataPelajaranController extends Controller
     $user = auth()->user();
 
     // Ambil satu santri milik wali
-    $santri = DB::table('santris')->where('wali_user_id', $user->id)->first();
+    $santri = DB::table('santris')->where('wali_id', $user->id)->first();
 
     if (!$santri) {
         return redirect()->back()->with('error', 'Santri tidak ditemukan.');

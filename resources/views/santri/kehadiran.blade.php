@@ -1,3 +1,4 @@
+{{-- resources/views/santri/kehadiran.blade.php --}}
 @extends('layouts.app') {{-- Pastikan Anda menggunakan layout yang sesuai dengan Bootstrap/SB Admin --}}
 
 @section('title', 'Riwayat Kehadiran Santri')
@@ -43,23 +44,23 @@
                                 <th>Tanggal</th>
                                 <th>Mata Pelajaran</th>
                                 <th>Status Kehadiran</th>
-                                <th>Catatan</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($kehadiranPribadi as $kehadiranItem)
                             <tr>
                                 <td>{{ \Carbon\Carbon::parse($kehadiranItem->tanggal)->format('d-m-Y') }}</td>
-                                <td>{{ $kehadiranItem->mataPelajaran->nama_mapel ?? '-' }}</td>
+                                {{-- PENTING: Akses mata pelajaran melalui jadwalPelajaran --}}
+                                <td>{{ $kehadiranItem->jadwalPelajaran->mataPelajaran->nama_mapel ?? '-' }}</td>
                                 <td>
                                     @if($kehadiranItem->status_kehadiran == 'H') Hadir
                                     @elseif($kehadiranItem->status_kehadiran == 'I') Izin
                                     @elseif($kehadiranItem->status_kehadiran == 'S') Sakit
                                     @elseif($kehadiranItem->status_kehadiran == 'A') Alpha
+                                    @elseif($kehadiranItem->status_kehadiran == 'T') Telat
                                     @else {{ $kehadiranItem->status_kehadiran }}
                                     @endif
                                 </td>
-                                <td>{{ $kehadiranItem->catatan ?? '-' }}</td>
                             </tr>
                             @endforeach
                         </tbody>

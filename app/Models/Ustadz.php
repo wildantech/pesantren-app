@@ -71,7 +71,7 @@ class Ustadz extends Model
     // Relasi polimorfik untuk User
     public function user()
     {
-        return $this->morphOne(User::class, 'relatedEntity');
+        return $this->belongsTo(User::class, 'user_id'); // Menggunakan 'user_id' secara eksplisit
     }
 
     public function formPresensi()

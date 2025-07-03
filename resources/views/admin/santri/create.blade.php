@@ -101,32 +101,7 @@
             <form action="{{ route('admin.santri.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                 @csrf
 
-                <!-- Informasi Akun Login -->
-                <fieldset class="border border-gray-300 p-6 rounded-lg shadow-sm">
-                    <legend class="text-lg font-semibold text-gray-700 px-2 -ml-2">Informasi Akun Login</legend>
-                    <p class="text-sm text-gray-600 mb-4">Ini akan membuat akun login baru untuk santri.</p>
-
-                    <div class="mb-4">
-                        <label for="user_name" class="block text-gray-700 text-sm font-bold mb-2">Nama Pengguna (Login)</label>
-                        <input type="text" name="user_name" id="user_name" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 @error('user_name') border-red-500 @enderror" value="{{ old('user_name') }}" required>
-                        @error('user_name') <p class="text-red-500 text-xs italic mt-2">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="mb-4">
-                        <label for="user_email" class="block text-gray-700 text-sm font-bold mb-2">Email (Login)</label>
-                        <input type="email" name="user_email" id="user_email" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 @error('user_email') border-red-500 @enderror" value="{{ old('user_email') }}" required>
-                        @error('user_email') <p class="text-red-500 text-xs italic mt-2">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="mb-4">
-                        <label for="user_password" class="block text-gray-700 text-sm font-bold mb-2">Password</label>
-                        <input type="password" name="user_password" id="user_password" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 @error('user_password') border-red-500 @enderror" required>
-                        @error('user_password') <p class="text-red-500 text-xs italic mt-2">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="mb-4">
-                        <label for="user_password_confirmation" class="block text-gray-700 text-sm font-bold mb-2">Konfirmasi Password</label>
-                        <input type="password" name="user_password_confirmation" id="user_password_confirmation" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" required>
-                    </div>
-                </fieldset>
-
+            
                 <!-- Informasi Profil Santri -->
                 <fieldset class="border border-gray-300 p-6 rounded-lg shadow-sm">
                     <legend class="text-lg font-semibold text-gray-700 px-2 -ml-2">Informasi Profil Santri</legend>
@@ -149,6 +124,19 @@
                         @error('nama_panggilan') <p class="text-red-500 text-xs italic mt-2">{{ $message }}</p> @enderror
                     </div>
                     <div class="mb-4">
+    <label for="email" class="block text-gray-700 text-sm font-bold mb-2">Email Santri</label>
+    <input 
+        type="email" 
+        name="email" 
+        id="email" 
+        value="{{ old('email') }}"
+        class="form-control shadow border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight"
+        required>
+    @error('email') 
+        <p class="text-red-500 text-xs italic mt-2">{{ $message }}</p> 
+    @enderror
+</div>
+                    <div class="mb-4">
                         <label for="tempat_lahir" class="block text-gray-700 text-sm font-bold mb-2">Tempat Lahir</label>
                         <input type="text" name="tempat_lahir" id="tempat_lahir" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 @error('tempat_lahir') border-red-500 @enderror" value="{{ old('tempat_lahir') }}" required>
                         @error('tempat_lahir') <p class="text-red-500 text-xs italic mt-2">{{ $message }}</p> @enderror
@@ -168,15 +156,11 @@
                         @error('jenis_kelamin') <p class="text-red-500 text-xs italic mt-2">{{ $message }}</p> @enderror
                     </div>
                     <div class="mb-4">
-                        <label for="agama" class="block text-gray-700 text-sm font-bold mb-2">Agama</label>
-                        <select name="agama" id="agama" class="form-select shadow border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 @error('agama') border-red-500 @enderror" required>
-                            <option value="">Pilih Agama</option>
-                            @foreach(['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Lainnya'] as $agama)
-                                <option value="{{ $agama }}" {{ old('agama') == $agama ? 'selected' : '' }}>{{ $agama }}</option>
-                            @endforeach
-                        </select>
-                        @error('agama') <p class="text-red-500 text-xs italic mt-2">{{ $message }}</p> @enderror
-                    </div>
+    <label for="agama" class="block text-gray-700 text-sm font-bold mb-2">Agama</label>
+    <input type="text" name="agama" id="agama"
+           class="form-control shadow border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight bg-gray-100"
+           value="Islam" readonly>
+</div>
                     <div class="mb-4">
                         <label for="alamat" class="block text-gray-700 text-sm font-bold mb-2">Alamat</label>
                         <textarea name="alamat" id="alamat" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 @error('alamat') border-red-500 @enderror" rows="3" required>{{ old('alamat') }}</textarea>

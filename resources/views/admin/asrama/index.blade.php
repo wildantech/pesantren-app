@@ -23,7 +23,7 @@
                 <th>No</th>
                 <th>Nama Asrama</th>
                 <th>Jenis Asrama</th>
-                <th>Kapasitas</th>
+             
                 <th>Lokasi</th>
                 <th>Aksi</th>
             </tr>
@@ -34,7 +34,7 @@
                 <td>{{ $loop->iteration }}</td>
                 <td>{{ $a->nama_asrama }}</td>
                 <td>{{ $a->jenis_asrama }}</td>
-                <td>{{ $a->kapasitas }}</td>
+               
                 <td>{{ $a->lokasi ?? '-' }}</td>
                 <td>
                     <a href="{{ route('admin.asrama.show', $a->id) }}" class="btn btn-info btn-sm">Detail</a>

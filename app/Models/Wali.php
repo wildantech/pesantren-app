@@ -17,19 +17,20 @@ class Wali extends Model
         'email_wali',
         'alamat_wali',
         'hubungan_dengan_santri',
-    
         'santri_id',
+        'user_id', // ID user yang terkait dengan wali
     ];
 
     // Relasi: Wali (one) to Santri (one)
-    public function santri()
+    // di model Wali.php
+ public function santri()
     {
-        return $this->belongsTo(Santri::class);
+        return $this->hasMany(Santri::class, 'wali_id', 'id');
     }
 
     // Relasi polimorfik untuk User
     public function user()
     {
-        return $this->morphOne(User::class, 'relatedEntity');
+        return $this->belongsTo(User::class, 'user_id'); // Menggunakan 'user_id' secara eksplisit
     }
 }

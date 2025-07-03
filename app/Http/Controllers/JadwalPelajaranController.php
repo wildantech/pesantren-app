@@ -10,6 +10,7 @@ use App\Models\Kelas;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 
 class JadwalPelajaranController extends Controller
@@ -43,22 +44,73 @@ class JadwalPelajaranController extends Controller
      * Store a newly created resource in storage.
      * Menyimpan data jadwal pelajaran baru ke database.
      */
-    public function store(Request $request)
-    {
-        $request->validate([
-            'kelas_id' => 'required|exists:kelas,id',
-            'mata_pelajaran_id' => 'required|exists:mata_pelajaran,id',
-            'ustadz_id' => 'required|exists:ustadz,id',
-            'hari' => 'required|in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu,Minggu',
-            'jam_mulai' => 'required|date_format:H:i',
-            'jam_selesai' => 'required|date_format:H:i|after:jam_mulai',
-            'ruang_kelas' => 'nullable|string|max:255',
-        ]);
+  public function store(Request $request)
+{
+    $request->validate([
+        'kelas_id' => 'required|exists:kelas,id',
+        'mata_pelajaran_id' => 'required|exists:mata_pelajaran,id',
+        'ustadz_id' => 'required|exists:ustadz,id',
+        'hari' => 'required|string',
+        'jam_mulai' => 'required|date_format:H:i',
+        'jam_selesai' => 'required|date_format:H:i|after:jam_mulai',
+        'ruang_kelas' => 'nullable|string|max:50',
+    ]);
 
-        JadwalPelajaran::create($request->all());
+    // Normalisasi input jam_mulai jadi H:i:s
+    $normalizedJamMulai = Carbon::createFromFormat('H:i', $request->jam_mulai)->format('H:i:s');
 
-        return redirect()->route('admin.jadwal-pelajaran.index')->with('success', 'Data jadwal pelajaran berhasil ditambahkan!');
+    // Cegah duplikat jam di hari dan kelas yang sama
+    $duplikat = JadwalPelajaran::where('kelas_id', $request->kelas_id)
+        ->where('hari', $request->hari)
+        ->where('jam_mulai', $normalizedJamMulai)
+        ->exists();
+
+    if ($duplikat) {
+        return back()->with('error', 'Sudah ada jadwal di jam tersebut untuk hari dan kelas ini.');
     }
+
+    // Ambil jadwal eksisting dan tambahkan jadwal baru (sementara)
+    $jadwalLama = JadwalPelajaran::where('kelas_id', $request->kelas_id)
+        ->where('hari', $request->hari)
+        ->get();
+
+    $jadwalBaru = new JadwalPelajaran([
+        'jam_mulai' => $normalizedJamMulai
+    ]);
+
+    $gabungan = $jadwalLama->push($jadwalBaru)
+        ->sortBy(fn($j) => Carbon::parse($j->jam_mulai)->format('H:i:s'))
+        ->values();
+
+    $jamKe = $gabungan->search(fn($j) => $j->jam_mulai === $normalizedJamMulai) + 1;
+
+    // Simpan ke database dengan jam_ke yang sudah dihitung
+    JadwalPelajaran::create([
+        'kelas_id' => $request->kelas_id,
+        'mata_pelajaran_id' => $request->mata_pelajaran_id,
+        'ustadz_id' => $request->ustadz_id,
+        'hari' => $request->hari,
+        'jam_mulai' => $normalizedJamMulai,
+        'jam_selesai' => Carbon::createFromFormat('H:i', $request->jam_selesai)->format('H:i:s'),
+        'ruang_kelas' => $request->ruang_kelas,
+        'jam_ke' => $jamKe,
+    ]);
+
+    // Re-order ulang semua jam_ke agar selalu presisi
+    $semua = JadwalPelajaran::where('kelas_id', $request->kelas_id)
+        ->where('hari', $request->hari)
+        ->orderBy('jam_mulai')
+        ->get()
+        ->values();
+
+    foreach ($semua as $i => $jadwal) {
+        $jadwal->update(['jam_ke' => $i + 1]);
+    }
+
+    return redirect()->route('admin.jadwal-pelajaran.index')
+        ->with('success', 'Jadwal berhasil ditambahkan dan jam ke otomatis terurut.');
+}
+
 
     /**
      * Display the specified resource.

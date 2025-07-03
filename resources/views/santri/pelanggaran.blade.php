@@ -50,9 +50,9 @@
                             <tr>
                                 <td>{{ \Carbon\Carbon::parse($item->tanggal_pelanggaran)->format('d-m-Y') }}</td>
                                 <td>{{ $item->jenis_pelanggaran ?? '-' }}</td>
-                                <td>{{ $item->deskripsi ?? '-' }}</td>
+                                <td>{{ $item->deskripsi_pelanggaran ?? '-' }}</td>
                                 <td>{{ $item->poin_pelanggaran ?? '-' }}</td>
-                                <td>{{ $item->tindakan_sanksi ?? '-' }}</td>
+                                <td>{{ $item->tindakan_disipliner ?? '-' }}</td>
                             </tr>
                             @endforeach
                         </tbody>

@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use App\Models\Wali; // Pastikan model Wali sudah ada
 use Illuminate\Support\Facades\DB;
 
 class NilaiController extends Controller
@@ -37,40 +38,37 @@ class NilaiController extends Controller
     /**
      * Store a newly created resource in storage (for Admin).
      */
-    // Potongan kode disesuaikan dari versi kamu
-public function store(Request $request)
-{
-    $request->validate([
-        'santri_id' => 'required|exists:santri,id',
-        'mata_pelajaran_id' => 'required|exists:mata_pelajaran,id',
-        'nilai_hafalan' => 'nullable|numeric|min:0|max:100',
-        'nilai_pembacaan' => 'nullable|numeric|min:0|max:100',
-        'nilai_pemahaman' => 'nullable|numeric|min:0|max:100',
-        'semester' => 'required|integer|min:1|max:2',
-        'tahun_ajaran' => 'required|string|max:9',
-        'catatan_ustadz' => 'nullable|string|max:255',
-    ]);
+    public function store(Request $request)
+    {
+        $request->validate([
+            'santri_id' => 'required|exists:santri,id',
+            'mata_pelajaran_id' => 'required|exists:mata_pelajaran,id',
+            'nilai_hafalan' => 'nullable|numeric|min:0|max:100',
+            'nilai_pembacaan' => 'nullable|numeric|min:0|max:100',
+            'nilai_pemahaman' => 'nullable|numeric|min:0|max:100',
+            'semester' => 'required|integer|min:1|max:2',
+            'tahun_ajaran' => 'required|string|max:9',
+            'catatan_ustadz' => 'nullable|string|max:255',
+        ]);
 
-    Nilai::create([
-        'santri_id' => $request->santri_id,
-        'mata_pelajaran_id' => $request->mata_pelajaran_id,
-        'nilai_hafalan' => $request->nilai_hafalan,
-        'nilai_pembacaan' => $request->nilai_pembacaan,
-        'nilai_pemahaman' => $request->nilai_pemahaman,
-        'semester' => $request->semester,
-        'tahun_ajaran' => $request->tahun_ajaran,
-        'catatan_ustadz' => $request->catatan_ustadz,
-        'ustadz_pencatat_id' => Auth::user()->id, // Optional: jika ustadz yang input
-    ]);
+        Nilai::create([
+            'santri_id' => $request->santri_id,
+            'mata_pelajaran_id' => $request->mata_pelajaran_id,
+            'nilai_hafalan' => $request->nilai_hafalan,
+            'nilai_pembacaan' => $request->nilai_pembacaan,
+            'nilai_pemahaman' => $request->nilai_pemahaman,
+            'semester' => $request->semester,
+            'tahun_ajaran' => $request->tahun_ajaran,
+            'catatan_ustadz' => $request->catatan_ustadz,
+            'ustadz_pencatat_id' => Auth::check() ? Auth::user()->id : null, // Pastikan user login
+        ]);
 
-    return redirect()->route('admin.nilai.index')->with('success', 'Nilai berhasil ditambahkan!');
-}
-
+        return redirect()->route('admin.nilai.index')->with('success', 'Nilai berhasil ditambahkan!');
+    }
 
     /**
      * Display the specified resource (for Admin).
      */
-    
     public function show(Nilai $nilai)
     {
         $nilai->load(['santri', 'mataPelajaran']);
@@ -90,31 +88,31 @@ public function store(Request $request)
     /**
      * Update the specified resource in storage (for Admin).
      */
-   public function update(Request $request, Nilai $nilai)
-{
-    $request->validate([
-        'santri_id' => 'required|exists:santri,id',
-        'mata_pelajaran_id' => 'required|exists:mata_pelajaran,id',
-        'nilai_hafalan' => 'nullable|numeric|min:0|max:100',
-        'nilai_pembacaan' => 'nullable|numeric|min:0|max:100',
-        'nilai_pemahaman' => 'nullable|numeric|min:0|max:100',
-        'semester' => 'required|integer|min:1|max:2',
-        'tahun_ajaran' => 'required|string|max:9',
-        'catatan_ustadz' => 'nullable|string|max:255',
-    ]);
+    public function update(Request $request, Nilai $nilai)
+    {
+        $request->validate([
+            'santri_id' => 'required|exists:santri,id',
+            'mata_pelajaran_id' => 'required|exists:mata_pelajaran,id',
+            'nilai_hafalan' => 'nullable|numeric|min:0|max:100',
+            'nilai_pembacaan' => 'nullable|numeric|min:0|max:100',
+            'nilai_pemahaman' => 'nullable|numeric|min:0|max:100',
+            'semester' => 'required|integer|min:1|max:2',
+            'tahun_ajaran' => 'required|string|max:9',
+            'catatan_ustadz' => 'nullable|string|max:255',
+        ]);
 
-    $nilai->update([
-        'nilai_hafalan' => $request->nilai_hafalan,
-        'nilai_pembacaan' => $request->nilai_pembacaan,
-        'nilai_pemahaman' => $request->nilai_pemahaman,
-        'semester' => $request->semester,
-        'tahun_ajaran' => $request->tahun_ajaran,
-        'catatan_ustadz' => $request->catatan_ustadz,
-        // 'ustadz_pencatat_id' => Auth::user()->id, // kalau mau update pencatatnya juga
-    ]);
+        $nilai->update([
+            'nilai_hafalan' => $request->nilai_hafalan,
+            'nilai_pembacaan' => $request->nilai_pembacaan,
+            'nilai_pemahaman' => $request->nilai_pemahaman,
+            'semester' => $request->semester,
+            'tahun_ajaran' => $request->tahun_ajaran,
+            'catatan_ustadz' => $request->catatan_ustadz,
+            // 'ustadz_pencatat_id' => Auth::user()->id, // kalau mau update pencatatnya juga
+        ]);
 
-    return redirect()->route('admin.nilai.index')->with('success', 'Nilai berhasil diperbarui!');
-}
+        return redirect()->route('admin.nilai.index')->with('success', 'Nilai berhasil diperbarui!');
+    }
 
     /**
      * Remove the specified resource from storage (for Admin).
@@ -152,8 +150,6 @@ public function store(Request $request)
      */
     public function inputNilaiByMapel(MataPelajaran $mapel) // Menerima objek MataPelajaran melalui Route Model Binding
     {
-        // dd('Reached inputNilaiByMapel method!'); // Debugging: Uncomment untuk konfirmasi
-
         $user = Auth::user();
         $ustadz = Ustadz::where('user_id', $user->id)->first();
 
@@ -169,8 +165,6 @@ public function store(Request $request)
         if (!$isTeachingThisMapel) {
             return redirect()->back()->with('error', 'Anda tidak memiliki izin untuk menginput nilai mata pelajaran ini.');
         }
-
-        // Tidak perlu $jenisNilaiList lagi di sini, karena kolomnya sudah terpisah
 
         // Tentukan tahun ajaran dan semester saat ini/aktif
         $currentYear = Carbon::now()->year;
@@ -201,7 +195,6 @@ public function store(Request $request)
         return view('ustadz.nilai.input_nilai_by_mapel', compact(
             'mapel',
             'santri',
-            // 'jenisNilaiList', // Tidak perlu lagi
             'currentTahunAjaran',
             'currentSemester',
             'existingNilai'
@@ -253,9 +246,7 @@ public function store(Request $request)
                             'nilai_pembacaan' => ($data['nilai_pembacaan'] !== null && $data['nilai_pembacaan'] !== '') ? $data['nilai_pembacaan'] : null,
                             'nilai_pemahaman' => ($data['nilai_pemahaman'] !== null && $data['nilai_pemahaman'] !== '') ? $data['nilai_pemahaman'] : null,
                             'catatan_ustadz' => ($data['catatan_ustadz'] !== null && $data['catatan_ustadz'] !== '') ? $data['catatan_ustadz'] : null,
-                            // Set nilai umum menjadi null atau rata-rata jika tidak lagi digunakan
-                            'nilai' => null, // Atau hitung rata-rata: ($data['nilai_hafalan'] + $data['nilai_pembacaan'] + $data['nilai_pemahaman']) / 3
-                            // 'keterangan' => null, // Pastikan kolom ini tidak digunakan lagi
+                            'nilai' => null, // Set nilai umum menjadi null karena sudah ada nilai spesifik
                         ]
                     );
                 } else {
@@ -277,49 +268,61 @@ public function store(Request $request)
      * Menampilkan halaman nilai pribadi untuk Santri.
      */
     public function santriIndex()
-{
-    $user = Auth::user();
-    $santri = \App\Models\Santri::where('user_id', $user->id)->first();
+    {
+        $user = Auth::user();
+        $santri = \App\Models\Santri::where('user_id', $user->id)->first();
 
-    if (!$santri) {
-        return redirect()->route('dashboard')->with('error', 'Santri tidak ditemukan.');
+        if (!$santri) {
+            return redirect()->route('dashboard')->with('error', 'Santri tidak ditemukan.');
+        }
+
+        // Ambil nilai dengan relasi mata pelajaran (nama_mapel)
+        $nilais = \App\Models\Nilai::with('mataPelajaran') // Mengubah variabel menjadi $nilais (plural)
+            ->where('santri_id', $santri->id)
+            ->orderByDesc('tahun_ajaran')
+            ->orderByDesc('semester')
+            ->get();
+
+        return view('santri.nilai', compact('nilais', 'santri')); // Mengirimkan $nilais (plural)
     }
-
-    // Ambil nilai dengan relasi mata pelajaran (nama_mapel)
-    $nilai = \App\Models\Nilai::with('mataPelajaran') // pastikan relasi ini ada
-        ->where('santri_id', $santri->id)
-        ->orderByDesc('tahun_ajaran')
-        ->orderByDesc('semester')
-        ->get();
-
-    return view('santri.nilai', compact('nilai', 'santri'));
-}
 
     /**
      * Metode untuk Wali Santri melihat nilai anak.
      */
+    public function waliIndex()
+    {
+        $user = Auth::user();
 
+        // 1. Cari record Wali yang terkait dengan user yang sedang login
+        $wali = Wali::where('user_id', $user->id)->first();
 
-public function waliIndex()
-{
-    $user = auth()->user();
+        // dd('DEBUG Wali object:', $wali); // DEBUG: Cek apakah objek Wali ditemukan
 
-    $santri = DB::table('santri')->where('wali_user_id', $user->id)->first();
+        if (!$wali) {
+            return redirect()->back()->with('error', 'Profil Wali tidak ditemukan untuk akun ini. Silakan hubungi administrator.');
+        }
 
-    if (!$santri) {
-        return redirect()->back()->with('error', 'Santri tidak ditemukan.');
+        // 2. Cari santri yang terkait dengan Wali ini
+        // Asumsi satu wali hanya punya satu santri untuk saat ini.
+        // Jika satu wali bisa punya banyak santri, gunakan ->get() dan loop di view.
+        $santri = Santri::where('wali_id', $wali->id)->first();
+
+        // dd('DEBUG Santri object:', $santri); // DEBUG: Cek apakah objek Santri ditemukan
+
+        if (!$santri) {
+            return redirect()->back()->with('error', 'Data santri anak tidak ditemukan untuk akun wali ini. Pastikan NISN anak sudah terdaftar dan terhubung dengan akun wali Anda.');
+        }
+
+        // Mengambil nilai dengan kolom nilai spesifik
+        $nilai = Nilai::where('santri_id', $santri->id)
+                      ->with('mataPelajaran')
+                      ->orderBy('tahun_ajaran', 'desc')
+                      ->orderBy('semester', 'desc')
+                      ->get();
+
+        // dd('DEBUG Nilai data:', $nilai->toArray()); // DEBUG: Cek data nilai yang diambil
+
+        // Mengubah view path ke yang lebih konsisten: wali.nilai.index
+        return view('wali.nilai.index', compact('nilai', 'santri')); // Kirim juga objek santri ke view
     }
-
-  $nilai = DB::table('nilai')
-    ->join('mata_pelajaran', 'nilai.mata_pelajaran_id', '=', 'mata_pelajaran.id')
-    ->where('nilai.santri_id', $santri->id)
-    ->orderByDesc('nilai.tahun_ajaran')
-    ->orderByDesc('nilai.semester')
-    ->select(
-        'mata_pelajaran.nama_mapel as nama_mapel',
-        'nilai.*'
-    )
-    ->get();
-
-return view('wali.nilai.index', compact('nilai', 'santri'));}
 }

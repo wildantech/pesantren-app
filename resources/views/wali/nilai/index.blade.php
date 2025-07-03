@@ -25,7 +25,7 @@
                     <tbody>
                         @foreach ($nilai as $item)
                         <tr>
-                            <td>{{ $item->nama_mapel ?? '-' }}</td>
+                            <td>{{ $item->mataPelajaran->nama_mapel ?? '-' }}</td>
                             <td>
                                 <span class="badge bg-{{ $item->nilai_hafalan >= 85 ? 'success' : ($item->nilai_hafalan >= 70 ? 'warning' : 'danger') }}">
                                     {{ $item->nilai_hafalan }}

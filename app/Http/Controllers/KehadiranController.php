@@ -12,6 +12,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Models\JadwalPelajaran;
+use App\Models\Wali; // Pastikan model Wali sudah ada
+use Illuminate\Support\Facades\Auth;
 
 class KehadiranController extends Controller
 {
@@ -19,25 +21,34 @@ class KehadiranController extends Controller
 
 
     public function adminOverallRecap()
-    {
-        $mataPelajaranList = MataPelajaran::all()->keyBy('id');
+{
+    $mataPelajaranList = MataPelajaran::all()->keyBy('id');
 
-        $rekapPerMapel = Kehadiran::select('kehadiran.mata_pelajaran_id')
-            ->selectRaw('COUNT(DISTINCT kehadiran.santri_id) as jumlah_santri_terlibat')
-            ->selectRaw('SUM(CASE WHEN kehadiran.status_kehadiran = "H" THEN 1 ELSE 0 END) as total_hadir')
-            ->selectRaw('SUM(CASE WHEN kehadiran.status_kehadiran = "I" THEN 1 ELSE 0 END) as total_izin')
-            ->selectRaw('SUM(CASE WHEN kehadiran.status_kehadiran = "S" THEN 1 ELSE 0 END) as total_sakit')
-            ->selectRaw('SUM(CASE WHEN kehadiran.status_kehadiran = "A" THEN 1 ELSE 0 END) as total_alpha')
-            ->groupBy('kehadiran.mata_pelajaran_id')
-            ->orderBy('kehadiran.mata_pelajaran_id', 'asc')
-            ->get()
-            ->map(function ($item) use ($mataPelajaranList) {
-                $item->nama_mapel = $item->mata_pelajaran_id ? ($mataPelajaranList[$item->mata_pelajaran_id]->nama_mapel ?? '-') : 'Tidak Diketahui';
-                return $item;
-            });
+    $rekapPerMapel = Kehadiran::select('kehadiran.mata_pelajaran_id')
+        ->selectRaw('COUNT(DISTINCT kehadiran.santri_id) as jumlah_santri_terlibat')
+        ->selectRaw('SUM(CASE WHEN kehadiran.status_kehadiran = "H" THEN 1 ELSE 0 END) as total_hadir')
+        ->selectRaw('SUM(CASE WHEN kehadiran.status_kehadiran = "I" THEN 1 ELSE 0 END) as total_izin')
+        ->selectRaw('SUM(CASE WHEN kehadiran.status_kehadiran = "S" THEN 1 ELSE 0 END) as total_sakit')
+        ->selectRaw('SUM(CASE WHEN kehadiran.status_kehadiran = "A" THEN 1 ELSE 0 END) as total_alpha')
+        ->selectRaw('SUM(CASE WHEN kehadiran.status_kehadiran = "T" THEN 1 ELSE 0 END) as total_telat')
+        ->groupBy('kehadiran.mata_pelajaran_id')
+        ->orderBy('kehadiran.mata_pelajaran_id', 'asc')
+        ->get()
+        ->map(function ($item) use ($mataPelajaranList) {
+            $item->nama_mapel = $item->mata_pelajaran_id 
+                ? ($mataPelajaranList[$item->mata_pelajaran_id]->nama_mapel ?? '-') 
+                : 'Tidak Diketahui';
 
-        return view('admin.kehadiran_santri.index', compact('rekapPerMapel'));
-    }
+            // Opsional: total semua entri untuk persentase
+            $total = $item->total_hadir + $item->total_izin + $item->total_sakit + $item->total_alpha + $item->total_telat;
+
+            $item->persentase_hadir = $total ? round(($item->total_hadir / $total) * 100, 2) : 0;
+
+            return $item;
+        });
+
+    return view('admin.kehadiran_santri.index', compact('rekapPerMapel'));
+}
 
     public function adminRecap(Request $request)
     {
@@ -98,7 +109,7 @@ class KehadiranController extends Controller
     public function create()
     {
         $santri = Santri::orderBy('nama_lengkap')->get();
-        $status_kehadiran = ['Hadir', 'Izin', 'Sakit', 'Alpha'];
+        $status_kehadiran = ['Hadir', 'Izin', 'Sakit', 'Alpha', 'Telat'];
         return view('admin.kehadiran_santri.create', compact('santri', 'status_kehadiran'));
     }
 
@@ -171,7 +182,10 @@ class KehadiranController extends Controller
             $santris = $jadwalTerpilih?->kelas?->santris ?? [];
         }
 
-        return view('ustadz.kehadiran.form', compact('jadwalList', 'jadwalTerpilih', 'santris'));
+      return view('ustadz.kehadiran.form', [
+    'jadwal' => $jadwalTerpilih,
+    'santris' => $santris,
+]);
     }
 
 
@@ -185,6 +199,7 @@ class KehadiranController extends Controller
         ]);
 
         foreach ($request->presensi as $santri_id => $status) {
+            dd($request->mata_pelajaran_id);
             Kehadiran::updateOrCreate(
                 [
                     'santri_id' => $santri_id,
@@ -193,6 +208,7 @@ class KehadiranController extends Controller
                 ],
                 [
                     'status_kehadiran' => $status,
+                    'jadwal_pelajaran_id' => $request->jadwal_id,
                     'keterangan' => null,
                 ]
             );
@@ -307,16 +323,35 @@ class KehadiranController extends Controller
             ->orderBy('tanggal', 'desc')
             ->get();
 
-        return view('santri.kehadiran.index', compact('kehadiranPribadi'));
+        return view('santri.kehadiran', compact('kehadiranPribadi'));
     }
 public function waliIndex()
-{
-    $santriList = auth()->user()->santriWali;
+    {
+        $user = Auth::user();
 
-    // Ambil kehadiran semua anak wali
-    $kehadiran = \App\Models\Kehadiran::whereIn('santri_id', $santriList->pluck('id'))->latest()->get();
+        // 1. Cari record Wali yang terkait dengan user yang sedang login
+        $wali = Wali::where('user_id', $user->id)->first();
 
-    return view('wali.kehadiran.index', compact('kehadiran'));
-}
+        if (!$wali) {
+            return redirect()->back()->with('error', 'Profil Wali tidak ditemukan untuk akun ini. Silakan hubungi administrator.');
+        }
+
+        // 2. Cari santri yang terkait dengan Wali ini
+        $santri = Santri::where('wali_id', $wali->id)->first();
+
+        if (!$santri) {
+            return redirect()->back()->with('error', 'Data santri anak tidak ditemukan untuk akun wali ini. Pastikan NISN anak sudah terdaftar dan terhubung dengan akun wali Anda.');
+        }
+
+        // Ambil riwayat kehadiran pribadi santri ini
+        // Mengubah nama variabel menjadi $kehadiran agar sesuai dengan yang mungkin diharapkan oleh view
+        $kehadiran = Kehadiran::where('santri_id', $santri->id)
+                                ->with('mataPelajaran') // Muat relasi ke MataPelajaran
+                                ->orderBy('tanggal', 'desc')
+                                ->get();
+
+        // Mengirimkan variabel $kehadiran (bukan $kehadiranPribadi) ke view
+        return view('wali.kehadiran.index', compact('kehadiran', 'santri')); // Kirim juga objek santri ke view
+    }
 
 }

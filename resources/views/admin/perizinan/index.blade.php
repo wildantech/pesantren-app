@@ -28,7 +28,7 @@
             </tr>
         </thead>
         <tbody>
-            @forelse ($daftarPerizinan as $izin)
+            @forelse ($perizinan as $izin)
             <tr>
                 <td>{{ $loop->iteration }}</td>
                 <td>{{ $izin->santri->nama_lengkap ?? '-' }}</td>
@@ -57,6 +57,6 @@
         </tbody>
     </table>
 
-    {{ $daftarPerizinan->links() }}
+    {{ $perizinan->links() }}
 </div>
 @endsection

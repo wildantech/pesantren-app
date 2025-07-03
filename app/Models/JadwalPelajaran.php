@@ -4,6 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\MataPelajaran;
+use App\Models\Kelas;
+use App\Models\Ustadz;
+use Carbon\Carbon;
+
 
 class JadwalPelajaran extends Model
 {
@@ -16,15 +21,20 @@ class JadwalPelajaran extends Model
         'mata_pelajaran_id',
         'ustadz_id',
         'hari',
+        'jam_ke',
         'jam_mulai',
         'jam_selesai',
         'ruang_kelas',
     ];
 
     // Relasi: JadwalPelajaran (many) to Kelas (one)
-    public function mataPelajaran() {
-    return $this->belongsTo(MataPelajaran::class);
+   // Di model JadwalPelajaran.php
+public function mataPelajaran()
+{
+    return $this->belongsTo(MataPelajaran::class, 'mata_pelajaran_id');
 }
+
+
 public function kelas() {
     return $this->belongsTo(Kelas::class);
 }
@@ -32,12 +42,14 @@ public function kelas() {
 
     // Relasi: JadwalPelajaran (many) to Ustadz (one)
     public function ustadz()
-    {
-        return $this->belongsTo(Ustadz::class, 'ustadz_id');
-    }
+{
+    return $this->belongsTo(Ustadz::class, 'ustadz_id');
+}
     
     public function getNamaMataPelajaranAttribute()
     {
         return $this->mataPelajaran->nama ?? '-';
     }
+
+   
 }

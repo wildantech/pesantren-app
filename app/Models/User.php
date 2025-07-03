@@ -22,6 +22,10 @@ class User extends Authenticatable
         'email',
         'password',
         'role_id',
+        // HAPUS INI jika kolom 'related_entity_id' dan 'related_entity_type'
+        // TIDAK ADA di tabel 'users' Anda. Error Anda menunjukkan mereka TIDAK ADA.
+        // 'related_entity_id',
+        // 'related_entity_type',
     ];
 
     /**
@@ -50,58 +54,45 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
-    // Relasi polimorfik untuk menghubungkan User ke Santri/Ustadz/Wali
-    //public function relatedEntity()
-    //{
-      //  return $this->morphTo(__FUNCTION__, 'related_entity_type', 'related_entity_id');
-    //}
+    // KOREKSI: Relasi User (one) to Santri (one)
+    // Ini mengasumsikan tabel 'santri' memiliki kolom 'user_id' yang merupakan foreign key ke 'users.id'.
+    // Ini adalah akun login untuk santri itu sendiri.
+    public function santri()
+{
+    return $this->hasOne(Santri::class);
+}
 
-    // Contoh: Untuk pengecekan peran
-    public function hasRole($roleName)
+
+    // Relasi: User (one) to Wali (one)
+    // Ini mengasumsikan tabel 'wali' memiliki kolom 'user_id' yang merupakan foreign key ke 'users.id'.
+    // Ini adalah akun login untuk wali itu sendiri.
+    public function wali()
     {
-        return $this->role && $this->role->name === $roleName;
+        return $this->hasOne(Wali::class, 'user_id');
     }
 
-// App\Models\User.php
-public function santri()
-{
-    return $this->hasOne(\App\Models\Santri::class);
-}
-
-public function wali()
-{
-    return $this->belongsTo(User::class, 'wali_user_id');
-}
-
-
-public function anak()
-{
-    return $this->hasOne(Santri::class, 'wali_id'); // sesuaikan nama kolom foreign key
-}
-// app/Models/User.php
-
-public function santriWali()
-{
-    return $this->hasMany(Santri::class, 'wali_user_id');
-}
-
-
-
+    // KOREKSI: Relasi User (one) to Ustadz (one)
+    // Ini mengasumsikan tabel 'ustadz' memiliki kolom 'user_id' yang merupakan foreign key ke 'users.id'.
+    // Ini adalah akun login untuk ustadz itu sendiri.
+    // Di model User:
 public function ustadz()
 {
     return $this->hasOne(Ustadz::class);
 }
 
 
-public function relatedEntity()
-{
-    if ($this->hasRole('Santri')) {
-        return $this->hasOne(\App\Models\Santri::class, 'user_id');
+    // Helper untuk pengecekan peran
+    public function hasRole($roleName)
+    {
+        return $this->role && $this->role->name === $roleName;
     }
 
-    // Tambahkan lainnya jika perlu
-    return null;
-}
-
-
+    // HAPUS RELASI-RELASI BERIKUT KARENA:
+    // 1. relatedEntity() mencoba polymorphic tanpa kolom yang sesuai.
+    // 2. anak() dan santriWali() seharusnya didefinisikan di model Wali,
+    //    bukan di model User, karena User (wali) tidak langsung memiliki anak,
+    //    tapi profil Wali yang memiliki relasi ke Santri.
+    // public function relatedEntity() { ... }
+    // public function anak() { ... }
+    // public function santriWali() { ... }
 }

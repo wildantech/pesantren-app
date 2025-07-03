@@ -17,7 +17,7 @@
                                 <th>Tanggal</th>
                                 <th>Mata Pelajaran</th>
                                 <th>Status</th>
-                                <th>Keterangan</th>
+                             
                             </tr>
                         </thead>
                         <tbody>
@@ -27,7 +27,7 @@
                                     <td>{{ \Carbon\Carbon::parse($item->tanggal)->format('d-m-Y') }}</td>
                                     <td>{{ $item->mataPelajaran->nama_mapel ?? '-' }}</td>
                                     <td>{{ $item->status_kehadiran }}</td>
-                                    <td>{{ $item->keterangan ?? '-' }}</td>
+                                    
                                 </tr>
                             @endforeach
                         </tbody>

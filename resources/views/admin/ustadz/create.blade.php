@@ -16,10 +16,16 @@
 
     <form action="{{ route('admin.ustadz.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
-        <div class="mb-3">
-            <label for="nip" class="form-label">NIP</label>
-            <input type="text" class="form-control" id="nip" name="nip" value="{{ old('nip') }}" required>
-        </div>
+       <div class="mb-3">
+    <label for="nip" class="form-label">NIP</label>
+    <input 
+        type="text" 
+        class="form-control" 
+        id="nip" 
+        name="nip" 
+        value="{{ old('nip', $nip ?? '') }}" 
+        readonly>
+</div>
         <div class="mb-3">
             <label for="nama_lengkap" class="form-label">Nama Lengkap</label>
             <input type="text" class="form-control" id="nama_lengkap" name="nama_lengkap" value="{{ old('nama_lengkap') }}" required>

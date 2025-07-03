@@ -12,10 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('santri', function (Blueprint $table) {
-            $table->unsignedBigInteger('wali_user_id')->nullable()->after('user_id');
+            $table->unsignedBigInteger('wali_id')->nullable()->after('user_id');
 
             // Jika kamu ingin buat relasi foreign key (tidak wajib)
-            $table->foreign('wali_user_id')->references('id')->on('users')->onDelete('set null');
+            $table->foreign('wali_id')->references('id')->on('users')->onDelete('set null');
         });
     }
 
@@ -25,8 +25,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('santri', function (Blueprint $table) {
-            $table->dropForeign(['wali_user_id']);
-            $table->dropColumn('wali_user_id');
+            $table->dropForeign(['wali_id']);
+            $table->dropColumn('wali_id');
         });
     }
 };

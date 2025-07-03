@@ -9,7 +9,7 @@ use App\Http\Controllers\{
     WaliController,
     KelasController,
     MataPelajaranController,
-    JadwalPelajaranController, // Pastikan ini diimpor
+    JadwalPelajaranController,
     AsramaController,
     PembayaranController,
     NilaiController,
@@ -20,6 +20,10 @@ use App\Http\Controllers\{
     PerizinanController,
     UserController
 };
+use App\Http\Controllers\Auth\WaliRegisterController;
+
+Route::get('/register-wali', [WaliRegisterController::class, 'showForm'])->name('register.wali');
+Route::post('/register-wali', [WaliRegisterController::class, 'submitForm'])->name('register.wali.submit');
 
 // Route awal (welcome)
 Route::get('/', fn () => view('welcome'));
@@ -65,6 +69,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/kehadiran/presensi/form', [KehadiranController::class, 'formPresensi'])->name('kehadiran.presensi.form');
         Route::post('/kehadiran/store', [KehadiranController::class, 'storePresensi'])->name('kehadiran.store');
         Route::resource('kehadiran', KehadiranController::class)->except(['index']);
+        
 
         // Kelompok resource routes yang lain
         Route::resources([
@@ -98,20 +103,28 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:Ustadz'])->prefix('ustadz')->name('ustadz.')->group(function () {
         Route::get('/dashboard', [UstadzController::class, 'dashboard'])->name('dashboard');
 
+        Route::get('izin-mapel', [UstadzController::class, 'izinMapelSaya'])->name('izin.mapel');
+
         Route::get('/kehadiran', [KehadiranController::class, 'ustadzIndex'])->name('kehadiran.index');
         Route::post('/kehadiran/{jadwal_id}/simpan', [KehadiranController::class, 'simpanPresensi'])->name('kehadiran.simpan');
 
+        Route::post('/perizinan/{perizinan}/setujui', [PerizinanController::class, 'setStatusUstadz'])
+    ->name('perizinan.setujui');
+
         // Rute Nilai untuk Ustadz
-        Route::get('/nilai', [NilaiController::class, 'ustadzIndex'])->name('nilai.index'); // Daftar mapel yang diajar
+        Route::get('/nilai', [NilaiController::class, 'ustadzIndex'])->name('nilai.index');
         Route::get('/nilai/input/{mapel}', [NilaiController::class, 'inputNilaiByMapel'])->name('nilai.input_form');
         Route::post('/nilai/store', [NilaiController::class, 'storeUstadzNilai'])->name('nilai.store');
+
+        Route::post('/izin-mapel/{izin}/setujui', [UstadzController::class, 'setujuiIzinMapel'])
+    ->name('mapel.izinkan');
 
         Route::get('/pelanggaran', [PelanggaranController::class, 'ustadzIndex'])->name('pelanggaran.index');
         Route::post('/pelanggaran', [PelanggaranController::class, 'storeUstadzPelanggaran'])->name('pelanggaran.store');
 
         Route::get('/perizinan', [PerizinanController::class, 'ustadzIndex'])->name('perizinan.index');
         Route::get('/perizinan/{id}', [PerizinanController::class, 'ustadzShow'])->name('perizinan.show');
-        Route::post('/perizinan/{id}/setujui', [PerizinanController::class, 'ustadzSetujui'])->name('perizinan.setujui');
+        
         Route::post('/perizinan/{id}/tolak', [PerizinanController::class, 'ustadzTolak'])->name('perizinan.tolak');
 
         Route::get('/presensi/{jadwal}/form', [KehadiranController::class, 'formIsiPresensi'])->name('presensi.form');
@@ -123,7 +136,7 @@ Route::middleware(['auth'])->group(function () {
     | Wali Santri Routes
     |--------------------------------------------------------------------------
     */
-    Route::middleware(['role:Wali Santri'])
+   Route::middleware(['role:Wali Santri'])
     ->prefix('wali')
     ->name('wali.')
     ->group(function () {
@@ -131,26 +144,31 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/nilai', [NilaiController::class, 'waliIndex'])->name('nilai.index');
         Route::get('/kehadiran', [KehadiranController::class, 'waliIndex'])->name('kehadiran.index');
 
+        // 🔧 PERIZINAN - pastikan tidak pakai '/wali/' lagi
         Route::get('/perizinan', [PerizinanController::class, 'waliIndex'])->name('perizinan.index');
         Route::get('/perizinan/ajukan', [PerizinanController::class, 'ajukan'])->name('perizinan.ajukan');
-        Route::post('/perizinan/ajukan', [PerizinanController::class, 'storeWaliPerizinan'])->name('perizinan.simpan');
+        Route::post('/perizinan/store', [PerizinanController::class, 'storeWaliPerizinan'])->name('perizinan.simpan');
 
         Route::get('/info', [SantriController::class, 'waliInfo'])->name('info');
     });
     /*
     |--------------------------------------------------------------------------
     | Santri Routes
-    |--------------------------------------------------------------------------
+    --------------------------------------------------------------------------
     */
-    Route::middleware(['role:Santri'])->prefix('santri')->name('santri.')->group(function () {
-        Route::get('/dashboard', [SantriController::class, 'dashboardSantri'])->name('dashboard');
-        Route::get('/jadwal', [SantriController::class, 'showJadwal'])->name('jadwal.index'); // PASTIKAN NAMA RUTE INI ADALAH 'jadwal.index'
-        Route::get('/nilai', [NilaiController::class, 'santriIndex'])->name('nilai.index');
-        Route::get('/kehadiran', [SantriController::class, 'showKehadiranPribadi'])->name('kehadiran.index');
-        Route::get('/pelanggaran', [PelanggaranController::class, 'showPelanggaran'])->name('pelanggaran.index');
-        Route::get('/perizinan', [SantriController::class, 'showPerizinanForm'])->name('perizinan.index');
-        Route::post('/perizinan', [SantriController::class, 'storePerizinanSantri'])->name('perizinan.store');
-    });
+Route::middleware(['role:Santri'])->prefix('santri')->name('santri.')->group(function () {
+    Route::get('/dashboard', [SantriController::class, 'dashboardSantri'])->name('dashboard');
+    Route::get('/jadwal', [SantriController::class, 'showJadwal'])->name('jadwal');
+    Route::get('/nilai', [SantriController::class, 'showNilai'])->name('nilai');
+    Route::get('/kehadiran', [SantriController::class, 'showKehadiranPribadi'])->name('kehadiran');
+    Route::get('/pelanggaran', [SantriController::class, 'showPelanggaran'])->name('pelanggaran');
+    Route::get('/perizinan', [SantriController::class, 'showPerizinanForm'])->name('perizinan');
+    Route::post('/perizinan', [PerizinanController::class, 'store'])->name('perizinan.store');
+    Route::get('/perizinan/create', [PerizinanController::class, 'createFormSantri'])->name('perizinan.create');
+
+    // 🌟 Tambahkan ini untuk route izin per mapel
+    Route::post('/perizinan/izin-mapel', [PerizinanController::class, 'storeIzinMapelSantri'])->name('perizinan.storeMapel');
+});
 });
 
 require __DIR__.'/auth.php';

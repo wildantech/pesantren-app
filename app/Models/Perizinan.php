@@ -9,16 +9,18 @@ class Perizinan extends Model
 {
     use HasFactory;
 
-    protected $table = 'perizinan'; // Nama tabel jika tidak mengikuti konvensi plural Laravel
+    protected $table = 'perizinan';
 
     protected $fillable = [
-    'santri_id',
-    'jenis_izin',
-    'tanggal_mulai',
-    'tanggal_selesai',
-    'alasan_izin',
-    'status_persetujuan',
-];
+        'santri_id',
+        'jenis_izin',
+        'tanggal_pengajuan',
+        'tanggal_mulai_izin',
+        'tanggal_selesai_izin',
+        'alasan_izin',
+        'status_persetujuan',
+        'ustadz_penyetuju_id',
+    ];
 
     protected $casts = [
         'tanggal_pengajuan' => 'date',
@@ -26,15 +28,24 @@ class Perizinan extends Model
         'tanggal_selesai_izin' => 'date',
     ];
 
-    // Relasi: Perizinan (many) to Santri (one)
+    /**
+     * Relasi ke model Santri
+     */
     public function santri()
     {
         return $this->belongsTo(Santri::class);
     }
 
-    // Relasi: Perizinan (many) to Ustadz (one) - ustadz penyetuju
+    /**
+     * Relasi ke model Ustadz sebagai penyetuju
+     */
     public function ustadzPenyetuju()
     {
         return $this->belongsTo(Ustadz::class, 'ustadz_penyetuju_id');
     }
+
+    public function izinMapels()
+{
+    return $this->hasMany(IzinMapel::class);
+}
 }

@@ -90,7 +90,7 @@
             <a href="{{ route('wali.perizinan.index') }}" class="list-group-item list-group-item-action py-2 ripple"> {{-- KOREKSI: wali.perizinan.index --}}
                 <i class="fas fa-file-signature me-3"></i><span>Ajukan Perizinan</span>
             </a>
-            <a href="{{ route('wali.santri.info') }}" class="list-group-item list-group-item-action py-2 ripple"> {{-- KOREKSI: wali.santri.info --}}
+            <a href="{{ route('wali.info') }}" class="list-group-item list-group-item-action py-2 ripple"> {{-- KOREKSI: wali.santri.info --}}
                 <i class="fas fa-child me-3"></i><span>Informasi Anak</span>
             </a>
         @endif
@@ -103,7 +103,7 @@
             <a href="{{ route('santri.nilai') }}" class="list-group-item list-group-item-action py-2 ripple"> {{-- KOREKSI: santri.nilai.index --}}
                 <i class="fas fa-clipboard-list me-3"></i><span>Nilai</span>
             </a>
-            <a href="{{ route('santri.kehadiran.index') }}" class="list-group-item list-group-item-action py-2 ripple"> {{-- KOREKSI: santri.kehadiran.index --}}
+            <a href="{{ route('santri.kehadiran') }}" class="list-group-item list-group-item-action py-2 ripple"> {{-- KOREKSI: santri.kehadiran.index --}}
                 <i class="fas fa-user-clock me-3"></i><span>Kehadiran</span>
             </a>
             <a href="{{ route('santri.pelanggaran') }}" class="list-group-item list-group-item-action py-2 ripple">

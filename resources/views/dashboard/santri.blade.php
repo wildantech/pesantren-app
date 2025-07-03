@@ -33,7 +33,7 @@
                     <h5 class="card-title">Riwayat Kehadiran</h5>
                     <p class="card-text">Pantau catatan kehadiran Anda di setiap pelajaran.</p>
                     {{-- PERBAIKAN PENTING DI SINI --}}
-                    <a href="{{ route('santri.kehadiran.index') }}" class="btn btn-primary">Lihat Kehadiran</a>
+                    <a href="{{ route('santri.kehadiran') }}" class="btn btn-primary">Lihat Kehadiran</a>
                 </div>
             </div>
         </div>

@@ -7,18 +7,20 @@ use App\Models\Kelas;
 use App\Models\Asrama;
 use App\Models\User;
 use App\Models\Role;
+use App\Models\Wali; // Pastikan model Wali diimport
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Models\Kehadiran;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon; // Pastikan Carbon diimpor!
+use Carbon\Carbon; // Pastikan Carbon diimport jika digunakan
+use Carbon\CarbonPeriod; // Pastikan CarbonPeriod diimport jika digunakan
 
 // Import model lain yang Anda gunakan di controller ini
 use App\Models\Nilai;
 use App\Models\Pelanggaran;
-use App\Models\Perizinan; // Pastikan Perizinan Model diimpor!
+use App\Models\Perizinan;
 use App\Models\JadwalPelajaran;
 
 
@@ -43,9 +45,11 @@ class SantriController extends Controller
         $kelas = Kelas::all();
         $asrama = Asrama::all();
 
-        $lastSantri = Santri::latest('id')->first();
-        $lastNisnNumber = $lastSantri ? (int) $lastSantri->nisn : 0;
-        $newNisn = str_pad($lastNisnNumber + 1, 10, '0', STR_PAD_LEFT);
+        $tahunMasuk = now()->format('y'); // contoh: 25
+        $lastSantri = Santri::where('nisn', 'like', $tahunMasuk . '%')->latest('nisn')->first();
+        $lastUrutan = $lastSantri ? (int)substr($lastSantri->nisn, 2) : 0;
+
+        $newNisn = $tahunMasuk . str_pad($lastUrutan + 1, 7, '0', STR_PAD_LEFT);
 
         return view('admin.santri.create', compact('kelas', 'asrama', 'newNisn'));
     }
@@ -57,69 +61,72 @@ class SantriController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'user_name' => ['required', 'string', 'max:255'],
-            'user_email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'user_password' => ['required', 'string', 'min:6', 'confirmed'],
-
             'nisn' => 'required|string|max:255|unique:santri,nisn',
             'nama_lengkap' => 'required|string|max:255',
             'nama_panggilan' => 'nullable|string|max:255',
-            'tempat_lahir' => 'required|date',
+            'tempat_lahir' => 'required|string|max:255',
             'tanggal_lahir' => 'required|date',
             'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
             'agama' => 'required|string|max:255',
             'alamat' => 'required|string',
-            'no_hp_santri' => [
-                'required',
-                'regex:/^(08|628)[0-9]{8,13}$/',
-            ],
+            'no_hp_santri' => ['required', 'regex:/^(08|628)[0-9]{8,13}$/'],
             'angkatan_masuk' => 'required|string|max:10',
             'status_aktif' => 'required|in:Aktif,Non-aktif,Lulus,Dikeluarkan',
             'kelas_id' => 'nullable|exists:kelas,id',
             'asrama_id' => 'nullable|exists:asrama,id',
+            'email' => 'nullable|email|max:255|unique:users,email',
             'foto_profil' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $idRoleSantri = Role::where('name', 'Santri')->value('id');
-        if (!$idRoleSantri) {
-            return back()->withErrors(['role_id' => 'Role "Santri" belum ada di tabel roles! Silakan tambahkan role tersebut terlebih dahulu.'])->withInput();
+        $roleId = Role::where('name', 'Santri')->value('id');
+        if (!$roleId) {
+            return back()->withErrors(['role_id' => 'Role "Santri" belum ada!'])->withInput();
         }
 
-        DB::transaction(function () use ($request, $idRoleSantri) {
-            $user = User::create([
-                'name' => $request->user_name,
-                'email' => $request->user_email,
-                'password' => Hash::make($request->user_password),
-                'role_id' => $idRoleSantri,
-            ]);
-
-            $fotoProfilPath = null;
+        DB::transaction(function () use ($request, $roleId) {
+            $fotoPath = null;
             if ($request->hasFile('foto_profil')) {
-                $imageName = time().'.'.$request->foto_profil->extension();
+                $imageName = time() . '.' . $request->foto_profil->extension();
                 $request->foto_profil->move(public_path('images/santri'), $imageName);
-                $fotoProfilPath = 'images/santri/' . $imageName;
+                $fotoPath = 'images/santri/' . $imageName;
             }
 
-            $dataSantri = $request->except([
-                '_token', 'user_name', 'user_email', 'user_password', 'user_password_confirmation', 'foto_profil'
-            ]);
-
-            $noHp = $request->input('no_hp_santri');
+            $noHp = $request->no_hp_santri;
             if (str_starts_with($noHp, '08')) {
                 $noHp = '62' . substr($noHp, 1);
             }
-            $dataSantri['no_hp_santri'] = $noHp;
 
-            $dataSantri['user_id'] = $user->id;
+            $santri = Santri::create([
+                'nisn' => $request->nisn,
+                'nama_lengkap' => $request->nama_lengkap,
+                'nama_panggilan' => $request->nama_panggilan,
+                'tempat_lahir' => $request->tempat_lahir,
+                'tanggal_lahir' => $request->tanggal_lahir,
+                'jenis_kelamin' => $request->jenis_kelamin,
+                'agama' => $request->agama,
+                'alamat' => $request->alamat,
+                'no_hp_santri' => $noHp,
+                'angkatan_masuk' => $request->angkatan_masuk,
+                'status_aktif' => $request->status_aktif,
+                'kelas_id' => $request->kelas_id,
+                'asrama_id' => $request->asrama_id,
+                'foto_profil' => $fotoPath,
+            ]);
 
-            if ($fotoProfilPath) {
-                $dataSantri['foto_profil'] = $fotoProfilPath;
-            }
+            $user = User::create([
+                'name' => $santri->nama_lengkap,
+                'email' => $request->email ?? 'santri' . time() . '@pesantren.com',
+                'password' => bcrypt('password'),
+                'role_id' => $roleId,
+                'related_entity_id' => $santri->id,
+                'related_entity_type' => \App\Models\Santri::class,
+            ]);
 
-            Santri::create($dataSantri);
+            $santri->user_id = $user->id;
+            $santri->save();
         });
 
-        return redirect()->route('admin.santri.index')->with('success', 'Santri baru dan akun login berhasil ditambahkan!');
+        return redirect()->route('admin.santri.index')->with('success', 'Santri dan akun login berhasil ditambahkan!');
     }
 
     /**
@@ -153,7 +160,7 @@ class SantriController extends Controller
             'nisn' => ['required', 'string', 'max:255', Rule::unique('santri')->ignore($santri->id)],
             'nama_lengkap' => 'required|string|max:255',
             'nama_panggilan' => 'nullable|string|max:255',
-            'tempat_lahir' => 'required|date',
+            'tempat_lahir' => 'required|string|max:255',
             'tanggal_lahir' => 'required|date',
             'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
             'agama' => 'required|string|max:255',
@@ -182,8 +189,8 @@ class SantriController extends Controller
 
         $noHp = $request->input('no_hp_santri');
         if (str_starts_with($noHp, '08')) {
-            $noHp = '62' . substr($noHp, 1);
-        }
+                $noHp = '62' . substr($noHp, 1);
+            }
         $data['no_hp_santri'] = $noHp;
 
         $santri->update($data);
@@ -214,73 +221,78 @@ class SantriController extends Controller
      */
     public function dashboardSantri()
     {
-        $user = Auth::user();
+        $user = auth()->user();
+
+        // 🔧 Perbaiki relasi morph jika belum ada
+        if (is_null($user->related_entity_id) || is_null($user->related_entity_type)) {
+            $santri = \App\Models\Santri::where('user_id', $user->id)->first();
+
+            if ($santri) {
+                $user->related_entity_id = $santri->id;
+                $user->related_entity_type = \App\Models\Santri::class;
+                $user->save();
+
+                if (is_null($santri->user_id)) {
+                    $santri->user_id = $user->id;
+                    $santri->save();
+                }
+            }
+        }
 
         $santri = $user->santri;
 
+        // 🚫 Jika tetap gagal, logout + redirect
         if (!$santri) {
-            return redirect('/login')->with('error', 'Data santri tidak ditemukan untuk akun ini. Silakan hubungi admin.');
+            auth()->logout();
+            return redirect()->route('login')->with('error', 'Data santri tidak ditemukan. Silakan hubungi admin.');
         }
-
-        $rataRataNilai = 0;
-        $totalPelanggaran = 0;
-        $statusPerizinanTerbaru = 'Tidak ada';
 
         $bulanIni = now()->month;
         $tahunIni = now()->year;
 
-        $rekapKehadiran = Kehadiran::where('santri_id', $santri->id)
-                                ->whereMonth('tanggal', $bulanIni)
-                                ->whereYear('tanggal', $tahunIni)
-                                ->selectRaw('SUM(CASE WHEN status_kehadiran = "H" THEN 1 ELSE 0 END) as hadir')
-                                ->selectRaw('SUM(CASE WHEN status_kehadiran = "I" THEN 1 ELSE 0 END) as izin')
-                                ->selectRaw('SUM(CASE WHEN status_kehadiran = "S" THEN 1 ELSE 0 END) as sakit')
-                                ->selectRaw('SUM(CASE WHEN status_kehadiran = "A" THEN 1 ELSE 0 END) as alpha')
-                                ->first();
+        // 📊 Rekap Kehadiran
+        $rekapKehadiran = \App\Models\Kehadiran::where('santri_id', $santri->id)
+            ->whereMonth('tanggal', $bulanIni)
+            ->whereYear('tanggal', $tahunIni)
+            ->selectRaw('SUM(CASE WHEN status_kehadiran = "H" THEN 1 ELSE 0 END) as hadir')
+            ->selectRaw('SUM(CASE WHEN status_kehadiran = "I" THEN 1 ELSE 0 END) as izin')
+            ->selectRaw('SUM(CASE WHEN status_kehadiran = "S" THEN 1 ELSE 0 END) as sakit')
+            ->selectRaw('SUM(CASE WHEN status_kehadiran = "A" THEN 1 ELSE 0 END) as alpha')
+            ->first() ?? (object)['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpha' => 0];
 
-        if (!$rekapKehadiran) {
-            $rekapKehadiran = (object)['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpha' => 0];
-        }
+        // 🧮 Rata-rata Nilai
+        $rataRataNilai = 0;
+        $nilaiCollection = $santri->nilai ?? collect();
 
-        if (method_exists($santri, 'nilai') && $santri->nilai()->exists()) {
-            $totalNilaiKumulatif = 0;
-            $jumlahMapelDinilai = 0;
-            foreach ($santri->nilai as $item) {
-                $countPerMapel = 0;
-                $sumPerMapel = 0;
-                if (isset($item->nilai_hafalan) && is_numeric($item->nilai_hafalan)) {
-                    $sumPerMapel += $item->nilai_hafalan;
-                    $countPerMapel++;
-                }
-                if (isset($item->nilai_pembacaan) && is_numeric($item->nilai_pembacaan)) {
-                    $sumPerMapel += $item->nilai_pembacaan;
-                    $countPerMapel++;
-                }
-                if (isset($item->nilai_pemahaman) && is_numeric($item->nilai_pemahaman)) {
-                    $sumPerMapel += $item->nilai_pemahaman;
-                    $countPerMapel++;
-                }
-                if ($countPerMapel > 0) {
-                    $totalNilaiKumulatif += ($sumPerMapel / $countPerMapel);
-                    $jumlahMapelDinilai++;
+        $totalNilaiKumulatif = 0;
+        $jumlahMapelDinilai = 0;
+
+        foreach ($nilaiCollection as $item) {
+            $count = 0;
+            $sum = 0;
+
+            foreach (['nilai_hafalan', 'nilai_pembacaan', 'nilai_pemahaman'] as $field) {
+                if (isset($item->$field) && is_numeric($item->$field)) {
+                    $sum += $item->$field;
+                    $count++;
                 }
             }
-            if ($jumlahMapelDinilai > 0) {
-                $rataRataNilai = round($totalNilaiKumulatif / $jumlahMapelDinilai, 2);
+
+            if ($count > 0) {
+                $totalNilaiKumulatif += ($sum / $count);
+                $jumlahMapelDinilai++;
             }
         }
 
-
-        if (method_exists($santri, 'pelanggaran') && $santri->pelanggaran()->exists()) {
-            $totalPelanggaran = $santri->pelanggaran()->count();
+        if ($jumlahMapelDinilai > 0) {
+            $rataRataNilai = round($totalNilaiKumulatif / $jumlahMapelDinilai, 2);
         }
 
-        if (method_exists($santri, 'perizinan') && $santri->perizinan()->exists()) {
-            $perizinanTerbaru = $santri->perizinan()->latest('created_at')->first();
-            if ($perizinanTerbaru) {
-                $statusPerizinanTerbaru = $perizinanTerbaru->status;
-            }
-        }
+        // 📛 Total Pelanggaran
+        $totalPelanggaran = $santri->pelanggaran()->count() ?? 0;
+
+        // 📝 Status Perizinan Terbaru
+        $statusPerizinanTerbaru = $santri->perizinan()->latest('created_at')->value('status_persetujuan') ?? 'Tidak ada';
 
         return view('dashboard.santri', compact(
             'user',
@@ -308,19 +320,17 @@ class SantriController extends Controller
         }
 
         $jadwal = JadwalPelajaran::where('kelas_id', $santri->kelas_id)
-                        ->with('mataPelajaran', 'ustadz')
-                        ->orderByRaw("FIELD(hari, 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu')")
-                        ->orderBy('jam_mulai', 'asc')
-                        ->get()
-                        ->groupBy('hari');
+                                ->with('mataPelajaran', 'ustadz')
+                                ->orderByRaw("FIELD(hari, 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu')")
+                                ->orderBy('jam_mulai', 'asc')
+                                ->get()
+                                ->groupBy('hari');
 
         return view('santri.jadwal', compact('jadwal', 'santri'));
     }
 
     /**
      * Metode untuk menampilkan nilai-nilai santri.
-     * Catatan: Rute santri.nilai.index sekarang mengarah ke NilaiController::santriIndex().
-     * Metode ini dipertahankan di SantriController jika ada kebutuhan lain yang memanggilnya.
      */
     public function showNilai()
     {
@@ -344,19 +354,26 @@ class SantriController extends Controller
      */
     public function showKehadiranPribadi()
     {
-        $santri = Auth::user()->santri;
+        $user = Auth::user();
 
-        if (!$santri) {
-            return redirect('/login')->with('error', 'Data santri tidak ditemukan untuk akun ini.');
+        // Pastikan user dan relasi santri ada sebelum melanjutkan
+        if (!$user || !$user->santri) {
+            // Mengarahkan ke dashboard atau halaman lain yang sesuai
+            // daripada langsung ke login, karena user mungkin sudah login tapi tidak punya data santri
+            return redirect()->route('dashboard')->with('error', 'Data santri tidak ditemukan untuk akun ini.');
         }
 
+        $santri = $user->santri;
+
+        // PENTING: Eager load relasi berlapis 'jadwalPelajaran.mataPelajaran'
         $kehadiranPribadi = Kehadiran::where('santri_id', $santri->id)
-                                ->with('mataPelajaran')
-                                ->orderBy('tanggal', 'desc')
-                                ->get();
+                                    ->with(['jadwalPelajaran.mataPelajaran']) // Ini yang diperbaiki
+                                    ->orderBy('tanggal', 'desc')
+                                    ->get();
 
         return view('santri.kehadiran', compact('kehadiranPribadi', 'santri'));
     }
+
 
     /**
      * Metode untuk menampilkan catatan pelanggaran santri.
@@ -380,7 +397,7 @@ class SantriController extends Controller
      * Metode untuk menampilkan daftar perizinan santri.
      * Termasuk form pengajuan.
      */
-    public function showPerizinanForm()
+    public function showPerizinanForm(Request $request)
     {
         $santri = Auth::user()->santri;
 
@@ -388,15 +405,47 @@ class SantriController extends Controller
             return redirect('/login')->with('error', 'Data santri tidak ditemukan untuk akun ini.');
         }
 
-        // Mengambil semua perizinan terkait santri yang sedang login
-        $semuaPerizinan = Perizinan::where('santri_id', $santri->id)
-                                   ->orderBy('created_at', 'desc')
-                                   ->get();
+        // Ambil semua perizinan (untuk tabel riwayat)
+        $semuaPerizinan = \App\Models\Perizinan::where('santri_id', $santri->id)
+            ->orderByDesc('created_at')
+            ->get();
 
-        // Mengambil perizinan terakhir (bisa digunakan untuk mengisi form default, dll.)
         $perizinanTerakhir = $semuaPerizinan->first();
 
-        return view('santri.perizinan', compact('perizinanTerakhir', 'semuaPerizinan', 'santri'));
+        $jadwalDalamRentang = collect();
+
+        // 💡 Mulai ambil jadwal jika form tanggal diisi
+        if ($request->filled(['tanggal_mulai_izin', 'tanggal_selesai_izin'])) {
+            try {
+                $tanggalMulai = Carbon::parse($request->tanggal_mulai_izin);
+                $tanggalSelesai = Carbon::parse($request->tanggal_selesai_izin);
+
+                $rangeTanggal = CarbonPeriod::create($tanggalMulai, $tanggalSelesai);
+
+                foreach ($rangeTanggal as $tanggal) {
+                    $hari = $tanggal->translatedFormat('l'); // Contoh: 'Senin'
+                    $jadwal = \App\Models\JadwalPelajaran::with('matapelajaran', 'ustadz')
+                        ->where('kelas_id', $santri->kelas_id)
+                        ->where('hari', $hari)
+                        ->orderBy('jam_ke')
+                        ->get();
+
+                    if ($jadwal->isNotEmpty()) {
+                        $jadwal->each(fn ($j) => $j->tanggal_real = $tanggal->toDateString());
+                        $jadwalDalamRentang->put($tanggal->toDateString(), $jadwal);
+                    }
+                }
+            } catch (\Exception $e) {
+                return redirect()->back()->with('error', 'Gagal memuat jadwal: ' . $e->getMessage());
+            }
+        }
+
+        return view('santri.perizinan', compact(
+            'santri',
+            'semuaPerizinan',
+            'perizinanTerakhir',
+            'jadwalDalamRentang'
+        ));
     }
 
     /**
@@ -405,48 +454,86 @@ class SantriController extends Controller
     public function storePerizinanSantri(Request $request)
     {
         $user = Auth::user();
-        $santri = $user->santri; // Dapatkan objek santri yang sedang login
+        $santri = $user->santri;
 
         if (!$santri) {
-            return redirect()->back()->with('error', 'Data santri tidak ditemukan untuk akun ini.');
+            return redirect()->back()->with('error', 'Data santri tidak ditemukan.');
         }
 
-        $request->validate([
-            // santri_id tidak perlu divalidasi dari request karena kita akan mengambil dari Auth::user()->santri->id
-            'jenis_izin' => 'required|string|max:255',
-            'alasan_izin' => 'required|string|max:1000',
-            'tanggal_mulai_izin' => 'required|date',
-            'tanggal_selesai_izin' => 'required|date|after_or_equal:tanggal_mulai_izin',
-        ]);
+        try {
+            $request->validate([
+                'jenis_izin' => 'required|string|max:255',
+                'alasan_izin' => 'required|string|max:1000',
+                'tanggal_mulai_izin' => 'required|date',
+                'tanggal_selesai_izin' => 'required|date|after_or_equal:tanggal_mulai_izin',
+            ]);
 
-        Perizinan::create([
-            'santri_id' => $santri->id, // Ambil santri_id dari user yang login
-            'tanggal_pengajuan' => Carbon::now(), // Isi tanggal pengajuan otomatis
-            'tanggal_mulai_izin' => $request->tanggal_mulai_izin,
-            'tanggal_selesai_izin' => $request->tanggal_selesai_izin,
-            'jenis_izin' => $request->jenis_izin,
-            'alasan_izin' => $request->alasan_izin,
-            'status_persetujuan' => 'Menunggu Persetujuan', // Default status saat diajukan
-        ]);
+            DB::transaction(function () use ($request, $santri) {
+                Perizinan::create([
+                    'santri_id' => $santri->id,
+                    'tanggal_pengajuan' => \Carbon\Carbon::now(),
+                    'tanggal_mulai_izin' => $request->tanggal_mulai_izin,
+                    'tanggal_selesai_izin' => $request->tanggal_selesai_izin,
+                    'jenis_izin' => $request->jenis_izin,
+                    'alasan_izin' => $request->alasan_izin,
+                    'status_persetujuan' => 'Menunggu',
+                ]);
+            });
 
-        return redirect()->back()->with('success', 'Pengajuan izin Anda berhasil dikirim! Menunggu persetujuan.');
+            return redirect()->route('santri.perizinan.index')->with('success', 'Pengajuan izin Anda berhasil dikirim! Menunggu persetujuan.');
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()->back()->withErrors($e->errors())->withInput();
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Terjadi kesalahan saat mengajukan izin: ' . $e->getMessage())->withInput();
+        }
     }
-
 
     /**
      * Menampilkan halaman informasi profil anak untuk Wali Santri.
      * Mengambil data santri yang terkait dengan user wali.
      */
-    public function waliInfo()
+     public function waliInfo()
     {
         $user = Auth::user();
 
-        $santri = $user->santri;
+        if (!$user) {
+            dd('DEBUG: ERROR - User tidak terautentikasi. Pastikan Anda sudah login.');
+        }
+        $loggedInUserId = $user->id;
 
-        if (!$santri) {
-             return redirect()->back()->with('error', 'Data santri anak tidak ditemukan untuk akun wali ini.');
+        $wali = Wali::where('user_id', $loggedInUserId)->first();
+
+        if (!$wali) {
+            dd('DEBUG: ERROR - Profil Wali tidak ditemukan.', [
+                'User ID yang login' => $loggedInUserId,
+                'Pesan' => 'Mohon periksa tabel `wali` di database Anda. Pastikan ada entri dengan `user_id` = ' . $loggedInUserId . '.'
+            ]);
+        }
+        $waliProfileId = $wali->id;
+
+        // --- DEBUG PENTING: Ambil santri dan dd() hasilnya sebelum ke view ---
+        $santri = Santri::where('wali_id', $waliProfileId)->get();
+
+        // dd('DEBUG: Objek Santri yang diambil dari database:', $santri->toArray()); // Uncomment ini untuk melihat array santri
+        // dd('DEBUG: Objek Santri yang diambil dari database (lengkap):', $santri); // Uncomment ini untuk melihat objek koleksi lengkap
+
+        if ($santri->isEmpty()) {
+            dd('DEBUG: ERROR - Data santri anak tidak ditemukan untuk akun wali ini.', [
+                'User ID yang login' => $loggedInUserId,
+                'ID Profil Wali yang ditemukan (wali.id)' => $waliProfileId,
+                'Pesan' => 'Meskipun wali ditemukan, tidak ada santri yang memiliki `wali_id` = ' . $waliProfileId . '.'
+            ]);
         }
 
-        return view('wali.santri.info', compact('santri'));
+        // Muat relasi yang mungkin dibutuhkan di view (misal: kelas, asrama, user)
+        // Lakukan eager loading di sini untuk memastikan relasi dimuat
+        $santri->load(['kelas', 'asrama', 'user']); // Pastikan relasi 'user' juga dimuat
+
+        // dd('DEBUG: Santri setelah eager loading relasi:', $santri->toArray()); // Uncomment ini untuk melihat santri setelah eager load
+
+        return view('wali.santri.info', compact('santri', 'wali'));
     }
+
+
 }
