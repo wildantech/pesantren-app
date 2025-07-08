@@ -27,6 +27,8 @@ class PerizinanController extends Controller
     {
         $perizinan = Perizinan::with(['santri'])->latest()->paginate(10);
         return view('admin.perizinan.index', compact('perizinan'));
+
+        
     }
 
     /**
@@ -330,51 +332,57 @@ class PerizinanController extends Controller
      */
 
      public function createFormSantri(Request $request)
-    {
-        $santri = auth()->user()->santri;
+{
+    $santri = auth()->user()->santri;
 
-        if (!$santri) {
-            return redirect()->back()->with('error', 'Data santri tidak ditemukan untuk akun ini.');
-        }
-
-        $semuaPerizinan = Perizinan::where('santri_id', $santri->id)->latest()->get();
-
-        $jadwalDalamRentang = [];
-
-        if ($request->filled('tanggal_mulai_izin') && $request->filled('tanggal_selesai_izin')) {
-            $tanggalMulai = Carbon::parse($request->tanggal_mulai_izin);
-            $tanggalSelesai = Carbon::parse($request->tanggal_selesai_izin);
-
-            if ($tanggalSelesai->diffInDays($tanggalMulai) > 30) {
-                return redirect()->back()->with('error', 'Rentang tanggal perizinan terlalu panjang. Maksimal 30 hari.');
-            }
-
-            $tanggalIterasi = $tanggalMulai->copy();
-
-            while ($tanggalIterasi->lte($tanggalSelesai)) {
-                $hari = strtolower($tanggalIterasi->locale('id')->isoFormat('dddd'));
-
-                $jadwals = JadwalPelajaran::with('mataPelajaran', 'ustadz')
-                    ->where('kelas_id', $santri->kelas_id)
-                    ->where('hari', $hari)
-                    ->orderBy('jam_mulai')
-                    ->get();
-
-                foreach ($jadwals as $jadwal) {
-                    $jadwalDalamRentang[$tanggalIterasi->format('Y-m-d')][] = [
-                        'jadwal_id' => $jadwal->id,
-                        'mapel' => $jadwal->mataPelajaran->nama_mapel ?? '-',
-                        'jam_mulai' => $jadwal->jam_mulai,
-                        'jam_selesai' => $jadwal->jam_selesai,
-                        'ustadz' => $jadwal->ustadz->nama_lengkap ?? '-',
-                        'full_id' => $jadwal->id . '-' . $tanggalIterasi->format('Y-m-d'),
-                    ];
-                }
-                $tanggalIterasi->addDay();
-            }
-        }
-        return view('santri.perizinan', compact('semuaPerizinan', 'jadwalDalamRentang', 'santri'));
+    if (!$santri) {
+        return redirect()->back()->with('error', 'Data santri tidak ditemukan untuk akun ini.');
     }
+
+    $semuaPerizinan = Perizinan::where('santri_id', $santri->id)->latest()->get();
+
+    // Jadwal yang ditemukan dalam rentang tanggal
+    $jadwalDalamRentang = collect(); // ❗️ Inisialisasi sebagai Collection agar aman di Blade
+
+    if ($request->filled('tanggal_mulai_izin') && $request->filled('tanggal_selesai_izin')) {
+        $tanggalMulai = Carbon::parse($request->tanggal_mulai_izin);
+        $tanggalSelesai = Carbon::parse($request->tanggal_selesai_izin);
+
+        // Validasi maksimal rentang 30 hari
+        if ($tanggalSelesai->diffInDays($tanggalMulai) > 30) {
+            return redirect()->back()->with('error', 'Rentang tanggal perizinan terlalu panjang. Maksimal 30 hari.');
+        }
+
+        $tanggalIterasi = $tanggalMulai->copy();
+
+        while ($tanggalIterasi->lte($tanggalSelesai)) {
+            $hari = strtolower($tanggalIterasi->locale('id')->isoFormat('dddd'));
+
+            $jadwals = JadwalPelajaran::with('mataPelajaran', 'ustadz')
+                ->where('kelas_id', $santri->kelas_id)
+                ->where('hari', $hari)
+                ->orderBy('jam_mulai')
+                ->get();
+
+            foreach ($jadwals as $jadwal) {
+                $jadwalDalamRentang->push([
+                    'tanggal' => $tanggalIterasi->format('Y-m-d'),
+                    'jadwal_id' => $jadwal->id,
+                    'mapel' => $jadwal->mataPelajaran->nama_mapel ?? '-',
+                    'jam_ke' => $jadwal->jam_ke ?? '-',
+                    'jam_mulai' => $jadwal->jam_mulai,
+                    'jam_selesai' => $jadwal->jam_selesai,
+                    'ustadz' => $jadwal->ustadz->nama_lengkap ?? '-',
+                    'full_id' => $jadwal->id . '-' . $tanggalIterasi->format('Y-m-d'),
+                ]);
+            }
+
+            $tanggalIterasi->addDay();
+        }
+    }
+
+    return view('santri.perizinan', compact('semuaPerizinan', 'jadwalDalamRentang', 'santri'));
+}
     public function storeIzinMapelSantri(Request $request)
 {
     $user = Auth::user();
@@ -506,4 +514,11 @@ public function waliIndex()
         }
     }
 
+
+public function dashboard()
+{
+    $perizinanPending = Perizinan::where('status', 'Menunggu')->count(); // hanya jumlah untuk card
+
+    return view('admin.dashboard', compact('perizinanPending'));
+}
 }

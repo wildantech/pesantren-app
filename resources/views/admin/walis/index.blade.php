@@ -16,13 +16,12 @@
         <thead>
             <tr>
                 <th>No</th>
-                <th>Nama Lengkap</th>
+                <th>Nama Wali</th>
                 <th>Nomor HP</th>
                 <th>Email</th>
-                <th>Alamat</th> <!-- Tambahkan ini -->
+                <th>Alamat</th>
                 <th>Santri Diasuh</th>
                 <th>Hubungan</th>
-               
                 <th>Aksi</th>
             </tr>
         </thead>
@@ -32,11 +31,18 @@
                 <td>{{ $loop->iteration }}</td>
                 <td>{{ $wali->nama_wali }}</td>
                 <td>{{ $wali->no_hp_wali }}</td>
-                <td>{{ $wali->email_wali }}</td>
-                <td>{{ $wali->alamat_wali ?? '-' }}</td> <!-- Tambahkan ini -->
-                <td>{{ $wali->santri->nama_lengkap ?? '-' }}</td>
-                <td>{{ $wali->hubungan_dengan_santri }}</td>
+                <td>{{ $wali->email_wali ?? '-' }}</td>
+                <td>{{ $wali->alamat_wali ?? '-' }}</td>
                 
+                <td>
+                    @forelse ($wali->santri as $santri)
+                        • {{ $santri->nama_lengkap }}<br>
+                    @empty
+                        <em>- Tidak ada santri -</em>
+                    @endforelse
+                </td>
+
+                <td>{{ $wali->hubungan_dengan_santri }}</td>
                 <td>
                     <a href="{{ route('admin.walis.show', $wali->id) }}" class="btn btn-info btn-sm">Detail</a>
                     <a href="{{ route('admin.walis.edit', $wali->id) }}" class="btn btn-warning btn-sm">Edit</a>

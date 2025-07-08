@@ -19,7 +19,7 @@ class AdminController extends Controller
         // Data untuk Card Statistik
         $totalSantri = Santri::count();
         $totalUstadz = Ustadz::count();
-        $perizinanPending = Perizinan::where('status_persetujuan', 'Menunggu Persetujuan')->count();
+        $perizinanPending = Perizinan::where('status_persetujuan', 'Menunggu')->count();
         $totalKitab = MataPelajaran::count(); // Asumsi 'Total Kitab' diambil dari MataPelajaran
 
         // Data untuk Tabel Pelanggaran Terbaru

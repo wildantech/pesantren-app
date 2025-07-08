@@ -4,89 +4,92 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Santri extends Model
 {
     use HasFactory;
 
-    protected $table = 'santri'; // Nama tabel jika tidak mengikuti konvensi plural Laravel
+    protected $table = 'santri';
 
     protected $fillable = [
-        'user_id',
-        'nisn',
+        'nis',
         'nama_lengkap',
-        'nama_panggilan',
+        'jenis_kelamin',
         'tempat_lahir',
         'tanggal_lahir',
-        'jenis_kelamin',
-        'agama',
         'alamat',
-        'no_hp_santri',
-        'angkatan_masuk',
-        'status_aktif',
+        'no_hp_wali',
+        'nama_wali',
         'kelas_id',
-        'asrama_id',
+        'status_aktif',
         'foto_profil',
-        'wali_id', // KOREKSI UTAMA: Tambahkan wali_id ke fillable
+        'user_id',
+        'nisn',
+        'agama',
+        'nama_panggilan',
+        'angkatan_masuk',
+        'asrama_id', // Pastikan kolom ini ada di tabel 'santri' dan ditambahkan ke $fillable
     ];
 
     protected $casts = [
         'tanggal_lahir' => 'date',
     ];
 
-    // Relasi: Santri (one) to User (one) - Akun login santri
-    public function user()
-    {
-        return $this->belongsTo(User::class, 'user_id'); // Menggunakan 'user_id' secara eksplisit
-    }
-
     // Relasi: Santri (many) to Kelas (one)
-    public function kelas()
+    public function kelas(): BelongsTo
     {
-        return $this->belongsTo(Kelas::class);
-    }
-
-    // Relasi: Santri (many) to Asrama (one)
-    public function asrama()
-    {
-        return $this->belongsTo(Asrama::class);
-    }
-
-    // Relasi: Santri (many) to Wali (one)
-    // KOREKSI UTAMA: Mengubah relasi agar menunjuk ke model Wali::class
-    // Ini berarti 'wali_id' di tabel 'santri' merujuk ke 'id' di tabel 'wali'.
-    public function wali()
-    {
-        return $this->belongsTo(Wali::class, 'wali_id');
-    }
-
-    // Relasi: Santri (one) to Pembayaran (many)
-    public function pembayaran()
-    {
-        return $this->hasMany(Pembayaran::class);
-    }
-
-    // Relasi: Santri (one) to Pelanggaran (many)
-    public function pelanggaran()
-    {
-        return $this->hasMany(Pelanggaran::class);
+        return $this->belongsTo(Kelas::class, 'kelas_id');
     }
 
     // Relasi: Santri (one) to Perizinan (many)
-    public function perizinan()
+    public function perizinan(): HasMany
     {
-        return $this->hasMany(Perizinan::class);
+        return $this->hasMany(Perizinan::class, 'santri_id');
     }
 
-    // Relasi: Santri (one) to Kehadiran (many)
-    public function kehadiran()
+    // Relasi: Santri (one) to HafalanSantri (many)
+ 
+     public function hafalanSantri(): HasMany
     {
-        return $this->hasMany(Kehadiran::class);
+        return $this->hasMany(HafalanSantri::class, 'santri_id');
     }
 
     // Relasi: Santri (one) to Nilai (many)
-    public function nilai()
+    public function nilai(): HasMany
     {
-        return $this->hasMany(Nilai::class);
+        return $this->hasMany(Nilai::class, 'santri_id');
     }
+
+    // Relasi: Santri (one) to Pelanggaran (many)
+    public function pelanggaran(): HasMany
+    {
+        return $this->hasMany(Pelanggaran::class, 'santri_id');
+    }
+
+    // Relasi polimorfik untuk User (jika santri memiliki akun user)
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    // Relasi BARU: Santri (many) to Asrama (one)
+    // Asumsi: Setiap santri hanya memiliki satu asrama.
+    // Pastikan Anda memiliki model 'Asrama' di App\Models\Asrama.php
+    // Dan tabel 'santri' memiliki kolom 'asrama_id'
+    public function asrama(): BelongsTo
+    {
+        return $this->belongsTo(Asrama::class, 'asrama_id');
+    }
+
+     public function setoranHafalans(): HasMany
+    {
+        return $this->hasMany(SetoranHafalanSantri::class, 'santri_id');
+    }
+public function wali()
+{
+    return $this->belongsTo(Wali::class);
+}
 }

@@ -204,13 +204,22 @@ class JadwalPelajaranController extends Controller
      * Menampilkan halaman jadwal pelajaran pribadi untuk Santri.
      * @return \Illuminate\View\View
      */
-    public function santriIndex()
-    {
-        // Contoh logika: Ambil jadwal pelajaran untuk kelas santri yang sedang login
-        // $santri = Auth::user()->santri;
-        // $jadwals = $santri ? JadwalPelajaran::where('kelas_id', $santri->kelas_id)->get() : collect();
+  public function santriIndex()
+{
+    $santri = auth()->user()->santri;
 
-        $jadwals = []; // Data dummy
-        return view('santri.jadwal', compact('jadwals'));
+    if (!$santri) {
+        return redirect()->back()->with('error', 'Santri tidak ditemukan.');
     }
+
+    $hariIni = strtolower(\Carbon\Carbon::now()->locale('id')->isoFormat('dddd'));
+
+    $jadwalHariIni = JadwalPelajaran::with('mataPelajaran', 'kelas')
+        ->where('kelas_id', $santri->kelas_id)
+        ->where('hari', $hariIni)
+        ->orderBy('jam_mulai')
+        ->get();
+
+    return view('santri.dashboard', compact('santri', 'jadwalHariIni'));
+}
 }

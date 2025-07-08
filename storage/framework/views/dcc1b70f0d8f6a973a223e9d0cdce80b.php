@@ -135,7 +135,7 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <div class="text-uppercase fw-bold">Perizinan Pending</div>
-                            <div class="h2 mb-0"><?php echo e($perizinanPending ?? 'N/A'); ?></div>
+                            <div class="h2 mb-0"><?php echo e($perizinanPending ?? '0'); ?></div>
                         </div>
                         <i class="fas fa-exclamation-triangle fa-3x opacity-75"></i>
                     </div>

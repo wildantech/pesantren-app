@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon; // Pastikan Carbon diimport jika digunakan
 use Carbon\CarbonPeriod; // Pastikan CarbonPeriod diimport jika digunakan
+use App\Models\HafalanSantri; // PASTIKAN BARIS INI ADA DAN BENAR
+use App\Models\MataPelajaran; //
 
 // Import model lain yang Anda gunakan di controller ini
 use App\Models\Nilai;
@@ -219,90 +221,100 @@ class SantriController extends Controller
     /**
      * Menampilkan halaman dashboard untuk santri.
      */
-    public function dashboardSantri()
-    {
-        $user = auth()->user();
+   public function dashboardSantri()
+{
+    $user = auth()->user();
 
-        // 🔧 Perbaiki relasi morph jika belum ada
-        if (is_null($user->related_entity_id) || is_null($user->related_entity_type)) {
-            $santri = \App\Models\Santri::where('user_id', $user->id)->first();
+    // 🔧 Pastikan relasi morph user ke santri benar
+    if (is_null($user->related_entity_id) || is_null($user->related_entity_type)) {
+        $santri = \App\Models\Santri::where('user_id', $user->id)->first();
 
-            if ($santri) {
-                $user->related_entity_id = $santri->id;
-                $user->related_entity_type = \App\Models\Santri::class;
-                $user->save();
+        if ($santri) {
+            $user->related_entity_id = $santri->id;
+            $user->related_entity_type = \App\Models\Santri::class;
+            $user->save();
 
-                if (is_null($santri->user_id)) {
-                    $santri->user_id = $user->id;
-                    $santri->save();
-                }
+            if (is_null($santri->user_id)) {
+                $santri->user_id = $user->id;
+                $santri->save();
             }
         }
-
-        $santri = $user->santri;
-
-        // 🚫 Jika tetap gagal, logout + redirect
-        if (!$santri) {
-            auth()->logout();
-            return redirect()->route('login')->with('error', 'Data santri tidak ditemukan. Silakan hubungi admin.');
-        }
-
-        $bulanIni = now()->month;
-        $tahunIni = now()->year;
-
-        // 📊 Rekap Kehadiran
-        $rekapKehadiran = \App\Models\Kehadiran::where('santri_id', $santri->id)
-            ->whereMonth('tanggal', $bulanIni)
-            ->whereYear('tanggal', $tahunIni)
-            ->selectRaw('SUM(CASE WHEN status_kehadiran = "H" THEN 1 ELSE 0 END) as hadir')
-            ->selectRaw('SUM(CASE WHEN status_kehadiran = "I" THEN 1 ELSE 0 END) as izin')
-            ->selectRaw('SUM(CASE WHEN status_kehadiran = "S" THEN 1 ELSE 0 END) as sakit')
-            ->selectRaw('SUM(CASE WHEN status_kehadiran = "A" THEN 1 ELSE 0 END) as alpha')
-            ->first() ?? (object)['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpha' => 0];
-
-        // 🧮 Rata-rata Nilai
-        $rataRataNilai = 0;
-        $nilaiCollection = $santri->nilai ?? collect();
-
-        $totalNilaiKumulatif = 0;
-        $jumlahMapelDinilai = 0;
-
-        foreach ($nilaiCollection as $item) {
-            $count = 0;
-            $sum = 0;
-
-            foreach (['nilai_hafalan', 'nilai_pembacaan', 'nilai_pemahaman'] as $field) {
-                if (isset($item->$field) && is_numeric($item->$field)) {
-                    $sum += $item->$field;
-                    $count++;
-                }
-            }
-
-            if ($count > 0) {
-                $totalNilaiKumulatif += ($sum / $count);
-                $jumlahMapelDinilai++;
-            }
-        }
-
-        if ($jumlahMapelDinilai > 0) {
-            $rataRataNilai = round($totalNilaiKumulatif / $jumlahMapelDinilai, 2);
-        }
-
-        // 📛 Total Pelanggaran
-        $totalPelanggaran = $santri->pelanggaran()->count() ?? 0;
-
-        // 📝 Status Perizinan Terbaru
-        $statusPerizinanTerbaru = $santri->perizinan()->latest('created_at')->value('status_persetujuan') ?? 'Tidak ada';
-
-        return view('dashboard.santri', compact(
-            'user',
-            'santri',
-            'rekapKehadiran',
-            'rataRataNilai',
-            'totalPelanggaran',
-            'statusPerizinanTerbaru'
-        ));
     }
+
+    $santri = $user->santri;
+
+    // 🚫 Jika tetap gagal, logout + redirect
+    if (!$santri) {
+        auth()->logout();
+        return redirect()->route('login')->with('error', 'Data santri tidak ditemukan. Silakan hubungi admin.');
+    }
+
+    // 📆 Jadwal Hari Ini
+    $hariIni = strtolower(\Carbon\Carbon::now()->locale('id')->isoFormat('dddd'));
+
+    $jadwalHariIni = \App\Models\JadwalPelajaran::with('kelas', 'mataPelajaran')
+        ->where('kelas_id', $santri->kelas_id)
+        ->where('hari', $hariIni)
+        ->orderBy('jam_mulai')
+        ->get();
+
+    // 📊 Rekap Kehadiran Bulan Ini
+    $bulanIni = now()->month;
+    $tahunIni = now()->year;
+
+    $rekapKehadiran = \App\Models\Kehadiran::where('santri_id', $santri->id)
+        ->whereMonth('tanggal', $bulanIni)
+        ->whereYear('tanggal', $tahunIni)
+        ->selectRaw('SUM(CASE WHEN status_kehadiran = "H" THEN 1 ELSE 0 END) as hadir')
+        ->selectRaw('SUM(CASE WHEN status_kehadiran = "I" THEN 1 ELSE 0 END) as izin')
+        ->selectRaw('SUM(CASE WHEN status_kehadiran = "S" THEN 1 ELSE 0 END) as sakit')
+        ->selectRaw('SUM(CASE WHEN status_kehadiran = "A" THEN 1 ELSE 0 END) as alpha')
+        ->first() ?? (object)['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpha' => 0];
+
+    // 🧮 Rata-rata Nilai
+    $rataRataNilai = 0;
+    $nilaiCollection = $santri->nilai ?? collect();
+
+    $totalNilaiKumulatif = 0;
+    $jumlahMapelDinilai = 0;
+
+    foreach ($nilaiCollection as $item) {
+        $count = 0;
+        $sum = 0;
+
+        foreach (['nilai_hafalan', 'nilai_pembacaan', 'nilai_pemahaman'] as $field) {
+            if (isset($item->$field) && is_numeric($item->$field)) {
+                $sum += $item->$field;
+                $count++;
+            }
+        }
+
+        if ($count > 0) {
+            $totalNilaiKumulatif += ($sum / $count);
+            $jumlahMapelDinilai++;
+        }
+    }
+
+    if ($jumlahMapelDinilai > 0) {
+        $rataRataNilai = round($totalNilaiKumulatif / $jumlahMapelDinilai, 2);
+    }
+
+    // 📛 Total Pelanggaran
+    $totalPelanggaran = $santri->pelanggaran()->count() ?? 0;
+
+    // 📝 Status Perizinan Terbaru
+    $statusPerizinanTerbaru = $santri->perizinan()->latest('created_at')->value('status_persetujuan') ?? 'Tidak ada';
+
+    return view('dashboard.santri', compact(
+        'user',
+        'santri',
+        'rekapKehadiran',
+        'rataRataNilai',
+        'totalPelanggaran',
+        'statusPerizinanTerbaru',
+        'jadwalHariIni' // ✅ Tambahan penting agar Blade bisa membaca jadwal
+    ));
+}
 
     /**
      * Metode untuk menampilkan jadwal pelajaran santri.
@@ -535,5 +547,39 @@ class SantriController extends Controller
         return view('wali.santri.info', compact('santri', 'wali'));
     }
 
+      public function showHafalanProgress()
+    {
+        $user = Auth::user();
+        $santri = $user->santri;
 
+        // dd($santri); // Komentari baris ini setelah debugging awal
+
+        if (!$santri) {
+            return redirect()->route('dashboard')->with('error', 'Akun ini tidak terkait dengan data santri.');
+        }
+
+        $hafalanData = HafalanSantri::where('santri_id', $santri->id)
+                                    ->with('jenisHafalanMaster') // Pastikan ini eager load relasi
+                                    ->get();
+
+        // dd($hafalanData->toArray()); // Komentari baris ini setelah debugging data
+
+        $chartData = [];
+        foreach ($hafalanData as $hafalan) {
+            if ($hafalan->jenisHafalanMaster) {
+                $chartData[] = [
+                    'nama_kitab' => $hafalan->jenisHafalanMaster->nama_mapel,
+                    'progress_point' => $hafalan->progress_point,
+                    // GANTI INI: Akses 'total_halaman_ayat_bait' dari relasi jenisHafalanMaster
+                    'total_target_units' => $hafalan->jenisHafalanMaster->total_halaman_ayat_bait,
+                    'unit_type' => $hafalan->jenisHafalanMaster->unit_type ?? 'Bait',
+                    'percentage' => $hafalan->getProgressPercentageAttribute(),
+                ];
+            }
+        }
+
+        // dd($chartData); // Komentari baris ini setelah debugging data
+
+        return view('santri.hafalan.progress', compact('santri', 'chartData'));
+    }
 }

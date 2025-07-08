@@ -4,37 +4,38 @@
 
 <?php $__env->startSection('content'); ?>
 <div class="container">
-    <h1 class="mb-4">Form Presensi Santri</h1>
+    <h1 class="mb-4">Form Kehadiran Santri</h1>
 
-    <?php if(session('error')): ?>
-        <div class="alert alert-danger"><?php echo e(session('error')); ?></div>
-    <?php endif; ?>
-
+    
     <?php if(session('success')): ?>
         <div class="alert alert-success"><?php echo e(session('success')); ?></div>
+    <?php endif; ?>
+    <?php if(session('error')): ?>
+        <div class="alert alert-danger"><?php echo e(session('error')); ?></div>
     <?php endif; ?>
 
     <form action="<?php echo e(route('ustadz.kehadiran.simpan', ['jadwal_id' => $jadwal->id])); ?>" method="POST">
         <?php echo csrf_field(); ?>
 
         
-        <input type="hidden" name="tanggal" value="<?php echo e(date('Y-m-d')); ?>">
+        <input type="hidden" name="jadwal_id" value="<?php echo e($jadwal->id); ?>">
         <input type="hidden" name="mata_pelajaran_id" value="<?php echo e($jadwal->mata_pelajaran_id); ?>">
         <input type="hidden" name="kelas_id" value="<?php echo e($jadwal->kelas_id); ?>">
         <input type="hidden" name="jam_ke" value="<?php echo e($jadwal->jam_ke); ?>">
+        <input type="hidden" name="tanggal" value="<?php echo e(now()->format('Y-m-d')); ?>">
 
         
-        <div class="mb-3">
-            <p>
-                Mapel: <strong><?php echo e($jadwal->mataPelajaran->nama_mapel ?? '-'); ?></strong><br>
-                Kelas: <strong><?php echo e($jadwal->kelas->nama_kelas ?? '-'); ?></strong><br>
-                Jam: <strong><?php echo e($jadwal->jam_mulai); ?> - <?php echo e($jadwal->jam_selesai); ?></strong>
-            </p>
+        <div class="mb-3 p-3 rounded border bg-light">
+            <strong>Mata Pelajaran:</strong> <?php echo e($jadwal->mataPelajaran->nama_mapel ?? '-'); ?><br>
+            <strong>Kelas:</strong> <?php echo e($jadwal->kelas->nama_kelas ?? '-'); ?><br>
+            <strong>Jam:</strong> <?php echo e($jadwal->jam_mulai); ?> - <?php echo e($jadwal->jam_selesai); ?><br>
+            <strong>Tanggal:</strong> <?php echo e(now()->format('d-m-Y')); ?>
+
         </div>
 
         
         <div class="table-responsive">
-            <table class="table table-bordered table-striped">
+            <table class="table table-bordered table-hover">
                 <thead class="table-light">
                     <tr>
                         <th>Nama Santri</th>
@@ -65,7 +66,7 @@
         </div>
 
         
-        <div class="mt-4">
+        <div class="mt-4 d-flex gap-2">
             <button type="submit" class="btn btn-success">
                 <i class="fas fa-save"></i> Simpan Presensi
             </button>

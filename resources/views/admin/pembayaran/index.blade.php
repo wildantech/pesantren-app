@@ -1,3 +1,5 @@
+{{-- resources/views/admin/pembayaran/index.blade.php --}}
+
 @extends('layouts.app')
 
 @section('content')
@@ -10,7 +12,11 @@
         </div>
     @endif
 
-    <a href="{{ route('admin.pembayaran.create') }}" class="btn btn-primary mb-3">Tambah Pembayaran Baru</a>
+    {{-- Tombol Tambah Pembayaran Baru dan Rekap Pembayaran --}}
+    <div class="d-flex justify-content-between mb-3">
+        <a href="{{ route('admin.pembayaran.create') }}" class="btn btn-primary">Tambah Pembayaran Baru</a>
+        <a href="{{ route('admin.rekap.pembayaran.index') }}" class="btn btn-info">Rekap Pembayaran</a>
+    </div>
 
     <table class="table table-bordered">
         <thead>
@@ -25,7 +31,6 @@
                 <th>Bukti</th>
                 <th>Metode</th>
                 <th>Keterangan</th>
-                
                 <th>Aksi</th>
             </tr>
         </thead>
@@ -48,7 +53,6 @@
                 </td>
                 <td>{{ $pb->metode_pembayaran ?? '-' }}</td>
                 <td>{{ $pb->keterangan ?? '-' }}</td>
-              
                 <td>
                     <a href="{{ route('admin.pembayaran.show', $pb->id) }}" class="btn btn-info btn-sm">Detail</a>
                     <a href="{{ route('admin.pembayaran.edit', $pb->id) }}" class="btn btn-warning btn-sm">Edit</a>

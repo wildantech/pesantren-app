@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Kehadiran extends Model
 {
 
@@ -61,8 +61,9 @@ public function jadwalPelajaran()
     }
 
     // app/Models/Kehadiran.php
-    public function mataPelajaran()
-{
-    return $this->belongsTo(MataPelajaran::class);
-}
+    public function mataPelajaran(): BelongsTo
+    {
+        // Pastikan 'mata_pelajaran_id' adalah foreign key yang benar di tabel 'kehadiran'
+        return $this->belongsTo(MataPelajaran::class, 'mata_pelajaran_id');
+    }
 }

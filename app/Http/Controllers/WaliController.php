@@ -7,6 +7,7 @@ use App\Models\Santri; // Import Model Santri untuk relasi
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Models\Pembayaran;
+use App\Models\Nilai; // Import Model Nilai untuk relasi
 
 
 use Illuminate\Support\Facades\Auth;
@@ -164,4 +165,83 @@ public function lihatNilai()
         $santri = Auth::user()->wali->santri;
         return view('wali.perizinan', compact('santri'));
     }
+
+    public function dashboard()
+    {
+        $user = Auth::user();
+        $wali = Wali::where('user_id', $user->id)->first();
+
+        if (!$wali) {
+            // Jika profil wali tidak ditemukan, redirect.
+            // Di sini view tidak akan di-load, jadi variabel tidak perlu didefinisikan.
+            return redirect()->route('dashboard')->with('error', 'Profil Wali tidak ditemukan untuk akun ini.');
+        }
+
+        // --- SANGAT PENTING: INISIALISASI SEMUA VARIABEL DI SINI ---
+        // Ini memastikan bahwa variabel-variabel ini SELALU ada,
+        // bahkan jika santriAnak tidak ditemukan atau tidak ada data nilai.
+        $santriAnak = null;
+        $nilaiChartData = [
+            'labels' => ['Belum Ada Data'], // Default labels
+            'nilaiHafalan' => [0],          // Default data
+            'nilaiPemahaman' => [0],        // Default data
+        ];
+        $pesan_error_santri = null;
+        // --- AKHIR INISIALISASI ---
+
+        // Coba cari santri anak yang terkait dengan wali ini
+        $santriAnak = Santri::where('wali_id', $wali->id)->first();
+
+        if (!$santriAnak) {
+            // Jika santri anak tidak ditemukan, set pesan error.
+            // Variabel santriAnak akan tetap null dari inisialisasi di atas.
+            // nilaiChartData juga akan tetap kosong dari inisialisasi di atas.
+            $pesan_error_santri = 'Data santri anak tidak ditemukan untuk akun wali ini. Pastikan NISN anak sudah terdaftar dan terhubung dengan akun wali Anda.';
+        } else {
+            // Jika santri anak ditemukan, ambil data nilai untuk grafik
+            $nilaiRecords = Nilai::where('santri_id', $santriAnak->id)
+                                ->with('mataPelajaran') // Eager load relasi ke MataPelajaran
+                                ->orderBy('tanggal_penilaian', 'asc') // Urutkan berdasarkan tanggal penilaian
+                                ->get();
+
+            $labels = [];
+            $nilaiHafalanData = [];
+            $nilaiPemahamanData = [];
+
+            // Mengelompokkan nilai per mata pelajaran
+            $nilaiPerMapel = $nilaiRecords->groupBy('mata_pelajaran_id');
+
+            foreach ($nilaiPerMapel as $mapelId => $nilaiGroup) {
+                // Pastikan mataPelajaran ada sebelum mengakses propertinya
+                $namaMapel = $nilaiGroup->first()->mataPelajaran->nama_mapel ?? 'Tidak Diketahui';
+                $labels[] = $namaMapel;
+
+                // Hitung rata-rata nilai hafalan dan pemahaman per mata pelajaran
+                $avgHafalan = $nilaiGroup->avg('nilai_hafalan');
+                $avgPemahaman = $nilaiGroup->avg('nilai_pemahaman');
+
+                $nilaiHafalanData[] = round($avgHafalan, 2);
+                $nilaiPemahamanData[] = round($avgPemahaman, 2);
+            }
+
+            // Override nilaiChartData dengan data yang sebenarnya jika ada
+            if (!empty($labels)) { // Hanya update jika ada data yang diproses
+                $nilaiChartData = [
+                    'labels' => $labels,
+                    'nilaiHafalan' => $nilaiHafalanData,
+                    'nilaiPemahaman' => $nilaiPemahamanData,
+                ];
+            }
+        }
+
+        // Kirim semua data ke view. Semua variabel ini DIJAMIN sudah terdefinisi.
+        return view('dashboard.wali', [
+            'user' => $user,
+            'santriAnak' => $santriAnak, // Bisa null atau objek Santri
+            'nilaiChartData' => $nilaiChartData, // Akan berisi data asli atau data default kosong
+            'pesan_error_santri' => $pesan_error_santri // Akan berisi pesan atau null
+        ]);
+    }
+
+
 }

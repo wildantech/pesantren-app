@@ -9,10 +9,16 @@
             <p><strong>Nama Lengkap:</strong> {{ $wali->nama_lengkap }}</p>
             <p><strong>Nomor HP:</strong> {{ $wali->no_hp_wali }}</p>
             <p><strong>Email:</strong> {{ $wali->email_wali ?? '-' }}</p>
-            <p><strong>Alamat:</strong> {{ $wali->alamat }}</p>
+            <p><strong>Alamat:</strong> {{ $wali->alamat_wali }}</p>
             <p><strong>Hubungan dengan Santri:</strong> {{ $wali->hubungan_dengan_santri }}</p>
            
-            <p><strong>Santri yang Diasuh:</strong> {{ $wali->santri->nama_lengkap ?? 'Tidak Terkait' }} (NISN: {{ $wali->santri->nisn ?? '-' }})</p>
+           <p><strong>Santri yang Diasuh:</strong><br>
+    @forelse ($wali->santri as $santri)
+        • {{ $santri->nama_lengkap }} (NISN: {{ $santri->nisn }})<br>
+    @empty
+        <em>Tidak ada santri terkait</em>
+    @endforelse
+</p>
         </div>
     </div>
 

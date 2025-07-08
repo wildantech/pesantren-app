@@ -30,9 +30,17 @@
         </div>
 
         <div class="mb-3">
-            <label for="jenis_pembayaran" class="form-label">Jenis Pembayaran</label>
-            <input type="text" class="form-control" id="jenis_pembayaran" name="jenis_pembayaran" value="{{ old('jenis_pembayaran') }}" required>
-        </div>
+    <label for="jenis_pembayaran" class="form-label">Jenis Pembayaran</label>
+    <select class="form-control" id="jenis_pembayaran" name="jenis_pembayaran" required>
+        <option value="">Pilih Jenis</option>
+        @foreach (['Pendaftaran', 'Daftar Ulang', 'Syahriyah', 'Kitab', 'Tabungan Haflah'] as $jenis)
+            <option value="{{ $jenis }}" {{ old('jenis_pembayaran') == $jenis ? 'selected' : '' }}>
+                {{ $jenis }}
+            </option>
+        @endforeach
+    </select>
+</div>
+
 
         <div class="mb-3">
             <label for="jumlah_bayar" class="form-label">Jumlah Bayar</label>
@@ -44,10 +52,19 @@
             <input type="date" class="form-control" id="tanggal_bayar" name="tanggal_bayar" value="{{ old('tanggal_bayar') }}" required>
         </div>
 
-        <div class="mb-3">
-            <label for="periode" class="form-label">Periode</label>
-            <input type="text" class="form-control" id="periode" name="periode" value="{{ old('periode') }}">
-        </div>
+       <div class="mb-3" id="periode-wrapper" style="display: none;">
+    <label for="periode" class="form-label">Periode</label>
+    <select class="form-control" id="periode" name="periode">
+        <option value="-">-</option>
+        @foreach (['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'] as $bulan)
+            <option value="{{ $bulan }}" {{ old('periode') == $bulan ? 'selected' : '' }}>
+                {{ $bulan }}
+            </option>
+        @endforeach
+    </select>
+</div>
+
+
 
         <div class="mb-3">
             <label for="status_pembayaran" class="form-label">Status Pembayaran</label>
@@ -64,9 +81,13 @@
         </div>
 
         <div class="mb-3">
-            <label for="metode_pembayaran" class="form-label">Metode Pembayaran</label>
-            <input type="text" class="form-control" id="metode_pembayaran" name="metode_pembayaran" value="{{ old('metode_pembayaran') }}">
-        </div>
+    <label for="metode_pembayaran" class="form-label">Metode Pembayaran</label>
+    <select class="form-control" id="metode_pembayaran" name="metode_pembayaran" required>
+        <option value="">Pilih Metode</option>
+        <option value="Cash" {{ old('metode_pembayaran') == 'Cash' ? 'selected' : '' }}>Cash</option>
+        <option value="Transfer" {{ old('metode_pembayaran') == 'Transfer' ? 'selected' : '' }}>Transfer</option>
+    </select>
+</div>
 
         <div class="mb-3">
             <label for="keterangan" class="form-label">Keterangan</label>
@@ -77,4 +98,25 @@
         <a href="{{ route('admin.pembayaran.index') }}" class="btn btn-secondary">Batal</a>
     </form>
 </div>
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const jenisPembayaran = document.getElementById('jenis_pembayaran');
+        const periodeWrapper = document.getElementById('periode-wrapper');
+        const periodeSelect = document.getElementById('periode'); // 🛠️ tambahkan ini
+
+        function togglePeriode() {
+            if (jenisPembayaran.value === 'Syahriyah') {
+                periodeWrapper.style.display = 'block';
+            } else {
+                periodeWrapper.style.display = 'none';
+                periodeSelect.value = '-'; // 🧼 reset nilai ke "-"
+            }
+        }
+
+        jenisPembayaran.addEventListener('change', togglePeriode);
+        togglePeriode(); // Set awal saat halaman pertama kali dibuka
+    });
+</script>
+@endpush
 @endsection
