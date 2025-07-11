@@ -1,62 +1,62 @@
-@extends('layouts.app') {{-- Pastikan Anda menggunakan layout yang sesuai dengan Bootstrap/SB Admin --}}
+@extends('layouts.tailwind') {{-- Pastikan Anda menggunakan layout yang sesuai dengan Tailwind --}}
 
 @section('title', 'Cek Pembayaran Anak')
 
 @section('content')
-<div class="container-fluid">
-    <h1 class="h3 mb-4 text-gray-800">Cek Pembayaran Anak Saya</h1>
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">Cek Pembayaran Anak Saya</h1>
 
     @if (session('error'))
-        <div class="alert alert-danger" role="alert">
-            {{ session('error') }}
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <strong class="font-bold">Gagal!</strong>
+            <span class="block sm:inline">{{ session('error') }}</span>
         </div>
     @endif
 
     @if ($santri)
-        <div class="card shadow mb-4">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">Informasi Santri</h6>
+        <div class="bg-white shadow-md rounded-lg mb-6">
+            <div class="bg-gray-200 py-3 px-4 rounded-t-lg">
+                <h6 class="font-bold text-indigo-700">Informasi Santri</h6>
             </div>
-            <div class="card-body">
-                <p class="text-gray-800">Nama Lengkap: <strong>{{ $santri->nama_lengkap ?? 'N/A' }}</strong></p>
-                <p class="text-gray-800">NISN: <strong>{{ $santri->nisn ?? 'N/A' }}</strong></p>
+            <div class="p-4">
+                <p class="text-gray-800 mb-2">Nama Lengkap: <strong class="font-semibold">{{ $santri->nama_lengkap ?? 'N/A' }}</strong></p>
+                <p class="text-gray-800">NISN: <strong class="font-semibold">{{ $santri->nisn ?? 'N/A' }}</strong></p>
             </div>
         </div>
     @endif
 
     {{-- Bagian Daftar Pembayaran --}}
-    <div class="card shadow mb-4">
-        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-            <h6 class="m-0 font-weight-bold text-primary">Daftar Pembayaran</h6>
+    <div class="bg-white shadow-md rounded-lg mb-6">
+        <div class="bg-gray-200 py-3 px-4 rounded-t-lg flex items-center justify-between">
+            <h6 class="font-bold text-indigo-700">Daftar Pembayaran</h6>
         </div>
-        <div class="card-body">
-            {{-- KOREKSI: Menggunakan $pembayarans (jamak) --}}
+        <div class="p-4">
             @if ($pembayarans->isEmpty())
-                <div class="alert alert-info text-center">
-                    Belum ada data pembayaran tersedia untuk anak Anda.
+                <div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded relative text-center" role="alert">
+                    <strong class="font-bold">Informasi!</strong>
+                    <span class="block sm:inline">Belum ada data pembayaran tersedia untuk anak Anda.</span>
                 </div>
             @else
-                <div class="table-responsive">
-                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                        <thead>
+                <div class="overflow-x-auto rounded-lg shadow-sm">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-100">
                             <tr>
-                                <th>Jenis Pembayaran</th>
-                                <th>Jumlah Bayar</th>
-                                <th>Tanggal Bayar</th>
-                                <th>Metode Pembayaran</th>
-                                <th>Keterangan</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider rounded-tl-lg">Jenis Pembayaran</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Jumlah Bayar</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Tanggal Bayar</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Metode Pembayaran</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider rounded-tr-lg">Keterangan</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            {{-- KOREKSI: Menggunakan $pembayarans untuk iterasi --}}
+                        <tbody class="bg-white divide-y divide-gray-100">
                             @foreach ($pembayarans as $pembayaranItem)
-                            <tr>
-                                <td>{{ $pembayaranItem->jenis_pembayaran ?? '-' }}</td>
-                                <td>Rp {{ number_format($pembayaranItem->jumlah_bayar ?? 0, 0, ',', '.') }}</td>
-                                <td>{{ \Carbon\Carbon::parse($pembayaranItem->tanggal_bayar)->format('d-m-Y') }}</td>
-                                <td>{{ $pembayaranItem->metode_pembayaran ?? '-' }}</td>
-                                <td>{{ $pembayaranItem->keterangan ?? '-' }}</td>
-                            </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">{{ $pembayaranItem->jenis_pembayaran ?? '-' }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">Rp {{ number_format($pembayaranItem->jumlah_bayar ?? 0, 0, ',', '.') }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ \Carbon\Carbon::parse($pembayaranItem->tanggal_bayar)->format('d-m-Y') }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $pembayaranItem->metode_pembayaran ?? '-' }}</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">{{ $pembayaranItem->keterangan ?? '-' }}</td>
+                                </tr>
                             @endforeach
                         </tbody>
                     </table>
@@ -66,17 +66,8 @@
     </div>
 
     {{-- Tombol Kembali --}}
-    <a href="{{ route('dashboard') }}" class="btn btn-secondary mt-3">Kembali ke Dashboard Wali</a>
+    <div class="flex justify-center md:justify-start mt-6">
+        <a href="{{ route('dashboard') }}" class="px-5 py-2 bg-gray-400 text-white font-semibold rounded-lg hover:bg-gray-500 transition duration-300 ease-in-out transform hover:scale-105">Kembali ke Dashboard Wali</a>
+    </div>
 </div>
 @endsection
-
-@push('scripts')
-    {{-- Script DataTables jika diperlukan --}}
-    <script src="https://cdn.datatables.net/1.10.21/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.10.21/js/dataTables.bootstrap4.min.js"></script>
-    <script>
-        $(document).ready(function() {
-            $('#dataTable').DataTable();
-        });
-    </script>
-@endpush

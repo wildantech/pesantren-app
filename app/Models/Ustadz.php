@@ -8,6 +8,10 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\User;
+use App\Models\Kelas;
+use Illuminate\Database\Eloquent\Relations\MorphToMany; 
+
 
 class Ustadz extends Model
 {
@@ -66,6 +70,8 @@ class Ustadz extends Model
     {
         return $this->hasOne(Kelas::class, 'mustahiq_id');
     }
+
+    // Di App\Models\Ustadz.php
 
     /**
      * Relasi dengan model Kelas jika Ustadz secara langsung ditugaskan ke satu Kelas.
@@ -155,5 +161,10 @@ class Ustadz extends Model
     {
         // Ganti 'ustadz_pencatat_id' jika nama kolom di tabel 'hafalan_santri' berbeda
         return $this->hasMany(HafalanSantri::class, 'ustadz_pencatat_id');
+    }
+
+     public function jadwalPengurus(): MorphToMany
+    {
+        return $this->morphToMany(JadwalPengurus::class, 'anggota', 'jadwal_pengurus_anggota');
     }
 }

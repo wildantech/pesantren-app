@@ -1,161 +1,107 @@
-@extends('layouts.app')
+@extends('layouts.tailwind') {{-- Menggunakan layout Tailwind --}}
 
-@section('head')
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-@endsection
+@section('title', 'Cetak Kwitansi Pembayaran') {{-- Tambahkan title --}}
 
 @section('content')
-<style>
-    .kwitansi-wrapper {
-        width: 360px;
-        margin: 20px auto;
-        padding: 20px 20px 60px;
-        background: #ffffff;
-        border-radius: 12px;
-        font-family: Arial, sans-serif;
-        position: relative;
-        min-height: 640px;
-        box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
-    }
+{{-- Kontainer utama untuk centering dan responsive --}}
+<div class="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-4 print:p-0 print:min-h-0">
 
-    .kwitansi-wrapper::before {
-        content: "";
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 320px;
-        height: 320px;
-        transform: translate(-50%, -50%);
-        background-image: url('{{ asset('images/kwitansi.png') }}');
-        background-size: contain;
-        background-repeat: no-repeat;
-        opacity: 0.12; /* bisa disesuaikan */
-        z-index: 0;
-    }
+    {{-- Area Kwitansi --}}
+    <div id="kwitansiArea" class="kwitansi-wrapper relative w-[360px] mx-auto p-5 pb-16 bg-white rounded-xl shadow-md font-sans text-gray-800 min-h-[640px] overflow-hidden print:w-[360px] print:p-5 print:pb-16 print:min-h-0 print:shadow-none print:rounded-none">
+        {{-- Watermark --}}
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] bg-contain bg-no-repeat opacity-10" style="background-image: url('{{ asset('images/kwitansi.png') }}'); z-index: 0;"></div>
 
-    .kwitansi-wrapper * {
-        position: relative;
-        z-index: 1;
-    }
+        {{-- Konten Kwitansi --}}
+        <div class="relative z-10">
+            <div class="text-center font-bold text-lg mb-1">Bukti Pembayaran</div>
+            <div class="text-center text-sm mb-5">Pondok Pesantren Fathul Huda</div>
 
-    .title {
-        text-align: center;
-        font-weight: bold;
-        font-size: 18px;
-    }
+            <div class="flex justify-between text-sm mb-2"><span>Tanggal</span><span>{{ \Carbon\Carbon::parse($pembayaran->tanggal_bayar)->format('d M Y') }}</span></div>
+            <div class="flex justify-between text-sm mb-2"><span>Nomor Kwitansi</span><span>{{ $pembayaran->id }}</span></div>
 
-    .subtitle {
-        text-align: center;
-        font-size: 13px;
-        margin-bottom: 20px;
-    }
+            <div class="border-t border-dashed border-gray-400 my-3"></div>
 
-    .info {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 8px;
-        font-size: 14px;
-    }
+            <div class="flex justify-between text-sm mb-2"><span>Telah diterima dari</span><span>{{ $pembayaran->santri->nama_lengkap }}</span></div>
+            <div class="flex justify-between text-sm mb-2"><span>Jenis Pembayaran</span><span>{{ $pembayaran->jenis_pembayaran }}</span></div>
+            <div class="flex justify-between text-sm mb-2"><span>Keterangan</span><span>{{ $pembayaran->keterangan }}</span></div>
+            <div class="flex justify-between text-sm mb-2"><span>Jumlah</span><span>Rp{{ number_format($pembayaran->jumlah_bayar, 0, ',', '.') }}</span></div>
+            <div class="flex justify-between text-sm italic mb-2"><span>Terbilang:</span><span><em>{{ \App\Helpers\Terbilang::rupiah($pembayaran->jumlah_bayar) }} Rupiah</em></span></div>
 
-    .dashed-line {
-        border-top: 1px dashed #999;
-        margin: 12px 0;
-    }
+            <div class="border-t border-dashed border-gray-400 my-3"></div>
 
-    .total {
-        font-weight: bold;
-        font-size: 16px;
-        color: #004080;
-        display: flex;
-        justify-content: space-between;
-        margin-top: 10px;
-    }
+            <div class="flex justify-between font-bold text-base text-blue-800 mt-2">
+                <span>Total</span>
+                <span>Rp{{ number_format($pembayaran->jumlah_bayar, 0, ',', '.') }}</span>
+            </div>
 
-    .footer {
-        text-align: center;
-        margin-top: 60px;
-        font-size: 13px;
-    }
-
-    .btn-area {
-        text-align: center;
-        margin-top: 24px;
-    }
-
-    .btn-area .btn {
-        margin: 4px;
-    }
-</style>
-
-<div id="kwitansiArea" class="kwitansi-wrapper">
-    <div class="title">Bukti Pembayaran</div>
-    <div class="subtitle">Pondok Pesantren Fathul Huda</div>
-
-    <div class="info"><span>Tanggal</span><span>{{ \Carbon\Carbon::parse($pembayaran->tanggal_bayar)->format('d M Y') }}</span></div>
-    <div class="info"><span>Nomor Kwitansi</span><span>{{ $pembayaran->id }}</span></div>
-
-    <div class="dashed-line"></div>
-
-    <div class="info"><span>Telah diterima dari</span><span>{{ $pembayaran->santri->nama_lengkap }}</span></div>
-    <div class="info"><span>Jenis Pembayaran</span><span>{{ $pembayaran->jenis_pembayaran }}</span></div>
-    <div class="info"><span>Keterangan</span><span>{{ $pembayaran->keterangan }}</span></div>
-    <div class="info"><span>Jumlah</span><span>Rp{{ number_format($pembayaran->jumlah_bayar, 0, ',', '.') }}</span></div>
-    <div class="info"><span>Terbilang:</span><span><em>{{ \App\Helpers\Terbilang::rupiah($pembayaran->jumlah_bayar) }} Rupiah</em></span></div>
-
-    <div class="dashed-line"></div>
-
-    <div class="total">
-        <span>Total</span>
-        <span>Rp{{ number_format($pembayaran->jumlah_bayar, 0, ',', '.') }}</span>
+            <div class="text-center mt-16 text-sm">
+                Sleman, {{ \Carbon\Carbon::parse($pembayaran->tanggal_bayar)->addDay()->format('d M Y') }}<br>
+                <strong class="block mt-1">TTD Bendahara</strong>
+            </div>
+        </div>
     </div>
 
-    <div class="footer">
-        Sleman, {{ \Carbon\Carbon::parse($pembayaran->tanggal_bayar)->addDay()->format('d M Y') }}<br>
-        <strong>TTD Bendahara</strong>
+    {{-- Area Tombol --}}
+    <div class="btn-area text-center mt-6 flex flex-col sm:flex-row gap-4 print:hidden">
+        <button onclick="downloadImage()" class="px-5 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition">Simpan Kwitansi</button>
+        <button type="button" onclick="kirimKeSantri()" class="px-5 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition">Kirim ke Santri</button>
+        <button onclick="window.print()" class="px-5 py-2 bg-gray-600 text-white font-semibold rounded-lg hover:bg-gray-700 transition">Cetak Kwitansi</button>
+        <a href="{{ route('admin.pembayaran.index') }}" class="px-5 py-2 bg-gray-400 text-white font-semibold rounded-lg hover:bg-gray-500 transition">Kembali</a>
     </div>
-</div>
-
-<div class="btn-area">
-    <button onclick="downloadImage()" class="btn btn-success">Simpan Kwitansi</button>
-   <button type="button" onclick="kirimKeSantri()" class="btn btn-primary">Kirim ke Santri</button>
-
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
-function downloadImage() {
-    const el = document.getElementById('kwitansiArea');
-    
-}
-
-function kirimKeSantri() {
-    const el = document.getElementById('kwitansiArea');
-
-    html2canvas(el, { scale: 2 }).then(canvas => {
-        canvas.toBlob(function(blob) {
-            const formData = new FormData();
-            formData.append('image', blob, 'kwitansi-{{ $pembayaran->id }}.png');
-
-            // Upload gambar ke server
-            fetch('{{ route('upload.kwitansi', $pembayaran->id) }}', {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                }
-            }).then(res => res.json()).then(data => {
-                // Setelah upload sukses, kirim ke WhatsApp
-                const nomorHP = '{{ preg_replace("/[^0-9]/", "", $pembayaran->santri->no_hp_santri ?? "628123456789") }}';
-                const pesan = encodeURIComponent(`Assalamualaikum, ini bukti pembayaran santri atas nama {{ $pembayaran->santri->nama_lengkap }}.\nLihat gambar di sini:\n${data.url}`);
-                window.open(`https://wa.me/${nomorHP}?text=${pesan}`, '_blank');
-            }).catch(err => {
-                alert('Gagal upload gambar. Coba lagi.');
-                console.error(err);
-            });
+    // Fungsi untuk mengunduh kwitansi sebagai gambar
+    function downloadImage() {
+        const el = document.getElementById('kwitansiArea');
+        html2canvas(el, { scale: 2, useCORS: true }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'kwitansi-pembayaran-{{ $pembayaran->id }}.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }).catch(err => {
+            alert('Gagal mengunduh gambar. Pastikan gambar watermark dapat diakses atau coba lagi.');
+            console.error('Error during html2canvas:', err);
         });
-    });
-}
+    }
 
+    // Fungsi untuk mengirim kwitansi ke santri via WhatsApp
+    function kirimKeSantri() {
+        const el = document.getElementById('kwitansiArea');
+
+        html2canvas(el, { scale: 2, useCORS: true }).then(canvas => {
+            canvas.toBlob(function(blob) {
+                const formData = new FormData();
+                formData.append('image', blob, 'kwitansi-{{ $pembayaran->id }}.png');
+
+                // Upload gambar ke server
+                fetch('{{ route('upload.kwitansi', $pembayaran->id) }}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                }).then(res => {
+                    if (!res.ok) {
+                        return res.json().then(errorData => { throw new Error(errorData.message || 'Gagal mengunggah gambar kwitansi.'); });
+                    }
+                    return res.json();
+                }).then(data => {
+                    // Setelah upload sukses, kirim ke WhatsApp
+                    const nomorHP = '{{ preg_replace("/[^0-9]/", "", $pembayaran->santri->no_hp_santri ?? "628123456789") }}'; // Pastikan format 62xxx
+                    const pesan = encodeURIComponent(`*Assalamualaikum,*%0AIni adalah bukti pembayaran atas nama *{{ $pembayaran->santri->nama_lengkap }}* untuk *{{ $pembayaran->jenis_pembayaran }}* sebesar *Rp{{ number_format($pembayaran->jumlah_bayar, 0, ',', '.') }}*.%0A%0ATanggal: {{ \Carbon\Carbon::parse($pembayaran->tanggal_bayar)->format('d M Y') }}%0ANomor Kwitansi: {{ $pembayaran->id }}%0A%0ASilakan lihat gambar kwitansi terlampir atau klik tautan berikut:%0A${data.url}%0A%0ATerima kasih.`);
+                    
+                    window.open(`https://wa.me/${nomorHP}?text=${pesan}`, '_blank');
+                }).catch(err => {
+                    alert('Gagal mengirim kwitansi: ' + err.message);
+                    console.error('Error in kirimKeSantri:', err);
+                });
+            }, 'image/png');
+        }).catch(err => {
+            alert('Gagal membuat gambar kwitansi. Pastikan gambar watermark dapat diakses atau coba lagi.');
+            console.error('Error during html2canvas for WhatsApp:', err);
+        });
+    }
 </script>
-
 @endsection

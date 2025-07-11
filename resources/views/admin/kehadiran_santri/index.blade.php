@@ -1,31 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rekapitulasi Kehadiran per Mapel</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f4f7f6; }
-        .container { max-width: 100%; padding: 1rem; }
-        @media (min-width: 768px) { .container { max-width: 80%; margin: 0 auto; padding: 2rem; } }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
-        th { background-color: #edf2f7; }
-    </style>
-</head>
-<body class="bg-gray-100 flex items-center justify-center min-h-screen">
-    <div class="container bg-white p-6 rounded-lg shadow-xl w-full">
+@extends('layouts.tailwind')
+
+@section('title', 'Rekapitulasi Kehadiran per Mapel')
+
+{{-- Jika ada gaya khusus yang hanya berlaku di halaman ini, letakkan di sini --}}
+@push('styles')
+    {{-- Contoh: Jika Anda memiliki gaya tabel yang sangat spesifik dan berbeda dari gaya global --}}
+    {{-- <style>
+        .custom-table th, .custom-table td {
+            padding: 1rem;
+            border: 2px solid #ccc;
+        }
+    </style> --}}
+@endpush
+
+@section('content')
+    {{-- Mengubah max-w-4xl menjadi max-w-6xl untuk tabel yang lebih lebar --}}
+    <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-6xl mx-auto my-8">
         <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">Rekapitulasi Kehadiran per Mapel</h1>
 
-        <!-- Form Filter Tanggal -->
         <div class="mb-6 p-4 bg-gray-50 rounded-lg shadow-sm border border-gray-200">
             <form action="{{ route('admin.kehadiran.index') }}" method="GET" class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
                 <label for="tanggal" class="font-medium text-gray-700 whitespace-nowrap">Pilih Tanggal:</label>
                 <input type="date" id="tanggal" name="tanggal"
                        value="{{ $tanggalFilter }}"
-                       class="mt-1 block w-full sm:w-auto border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 p-2">
+                       class="flex-grow border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 p-2 text-gray-700">
                 <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out">
                     Filter
                 </button>
@@ -68,5 +66,4 @@
             </div>
         @endif
     </div>
-</body>
-</html>
+@endsection

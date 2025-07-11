@@ -1,19 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Input Hafalan Santri</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f4f7f6; }
-        .container { max-width: 100%; padding: 1rem; }
-        @media (min-width: 768px) { .container { max-width: 80%; margin: 0 auto; padding: 2rem; } }
-    </style>
-</head>
-<body class="bg-gray-100 flex items-center justify-center min-h-screen">
-    <div class="container bg-white p-6 rounded-lg shadow-xl w-full">
+@extends('layouts.tailwind')
+
+@section('title', 'Input Hafalan Santri')
+
+@section('content')
+<div class="container mx-auto px-4 py-8 md:p-8"> {{-- Adjusted container for responsiveness --}}
+    <div class="bg-white p-6 rounded-lg shadow-xl w-full"> {{-- Replaced container-card with Tailwind classes --}}
         <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">Input Hafalan Santri Kelas {{ $kelas->nama_kelas }}</h1>
 
         @if (session('success'))
@@ -58,7 +49,7 @@
                                 @endforelse
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                <a href="{{ route('ustadz.hafalan_santri.edit_progress', $santri->id) }}" class="text-indigo-600 hover:text-indigo-900">Input/Edit Hafalan Kitab</a>
+                                <a href="{{ route('ustadz.hafalan_santri.edit_progress', $santri->id) }}" class="text-indigo-600 hover:text-indigo-900 transition duration-150 ease-in-out">Input/Edit Hafalan Kitab</a>
                             </td>
                         </tr>
                     @empty
@@ -70,5 +61,5 @@
             </table>
         </div>
     </div>
-</body>
-</html>
+</div>
+@endsection

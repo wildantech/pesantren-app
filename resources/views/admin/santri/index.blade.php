@@ -1,56 +1,74 @@
-@extends('layouts.app') {{-- Asumsikan Anda memiliki layout dasar --}}
+@extends('layouts.tailwind') {{-- Asumsi Anda memiliki layout dasar Tailwind --}}
+
+@section('title', 'Manajemen Data Santri')
 
 @section('content')
-<div class="container">
-    <h1>Manajemen Data Santri</h1>
+
+<div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-7xl mx-auto my-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">Manajemen Data Santri</h1>
 
     @if (session('success'))
-        <div class="alert alert-success">
+        <div class="mb-6 px-4 py-3 bg-green-100 border border-green-300 text-green-800 rounded shadow-sm">
             {{ session('success') }}
         </div>
     @endif
 
-    <a href="{{ route('admin.santri.create') }}" class="btn btn-primary mb-3">Tambah Santri Baru</a>
+    <div class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-lg shadow-sm flex justify-end">
+        <a href="{{ route('admin.santri.create') }}" class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-md hover:bg-indigo-700 transition">
+            + Tambah Santri Baru
+        </a>
+    </div>
 
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>No</th>
-                <th>NISN</th>
-                <th>Nama Lengkap</th>
-                <th>Kelas</th>
-                <th>Asrama</th>
-                <th>Status</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($santri as $s)
-            <tr>
-                <td>{{ $loop->iteration }}</td>
-                <td>{{ $s->nisn }}</td>
-                <td>{{ $s->nama_lengkap }}</td>
-                <td>{{ $s->kelas->nama_kelas ?? '-' }}</td> {{-- Tampilkan nama kelas, jika ada --}}
-                <td>{{ $s->asrama->nama_asrama ?? '-' }}</td> {{-- Tampilkan nama asrama, jika ada --}}
-                <td>{{ $s->status_aktif }}</td>
-                <td>
-                    <a href="{{ route('admin.santri.show', $s->id) }}" class="btn btn-info btn-sm">Detail</a>
-                    <a href="{{ route('admin.santri.edit', $s->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                    <form action="{{ route('admin.santri.destroy', $s->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Apakah Anda yakin ingin menghapus santri ini?');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                    </form>
-                </td>
-            </tr>
-            @empty
-            <tr>
-                <td colspan="7">Tidak ada data santri.</td>
-            </tr>
-            @endforelse
-        </tbody>
-    </table>
+    @forelse ($santri as $s)
+        @if ($loop->first) {{-- Only display the table if there is data --}}
+            <div class="overflow-x-auto rounded-lg shadow-md">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-200">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider rounded-tl-lg">No</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">NISN</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Nama Lengkap</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Kelas</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Asrama</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Status</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider rounded-tr-lg">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-100">
+        @endif
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">{{ $loop->iteration }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $s->nisn }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $s->nama_lengkap }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $s->kelas->nama_kelas ?? '-' }}</td> {{-- Display class name, if available --}}
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $s->asrama->nama_asrama ?? '-' }}</td> {{-- Display dormitory name, if available --}}
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $s->status_aktif }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                <div class="flex flex-wrap gap-2">
+                                    <a href="{{ route('admin.santri.show', $s->id) }}" class="px-3 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700 transition">Detail</a>
+                                    <a href="{{ route('admin.santri.edit', $s->id) }}" class="px-3 py-1 bg-yellow-400 text-white rounded text-xs hover:bg-yellow-500 transition">Edit</a>
+                                    <form action="{{ route('admin.santri.destroy', $s->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus santri ini?');" class="inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="px-3 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700 transition">Hapus</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+        @if ($loop->last)
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    @empty
+        <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded relative mb-4">
+            <strong class="font-bold">Informasi!</strong>
+            <span class="block sm:inline">Tidak ada data santri.</span>
+        </div>
+    @endforelse
 
-    {{ $santri->links() }} {{-- Untuk pagination --}}
+    <div class="mt-6">
+        {{ $santri->links() }} {{-- For pagination --}}
+    </div>
 </div>
 @endsection

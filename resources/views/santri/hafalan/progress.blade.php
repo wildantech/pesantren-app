@@ -9,28 +9,11 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f3f4f6; /* Tailwind gray-100 */
-        }
-        .container-card {
-            background-color: #ffffff;
-            border-radius: 1rem; /* rounded-xl */
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-md */
-        }
-        .progress-bar-container {
-            background-color: #e5e7eb; /* Tailwind gray-200 */
-            border-radius: 9999px; /* rounded-full */
-            height: 0.75rem; /* h-3 */
-            overflow: hidden;
-        }
-        .progress-bar {
-            height: 100%;
-            border-radius: 9999px; /* rounded-full */
-            transition: width 0.5s ease-in-out;
         }
     </style>
 </head>
-<body class="p-4 sm:p-6 md:p-8 flex items-center justify-center min-h-screen">
-    <div class="container-card w-full max-w-4xl p-6 sm:p-8 md:p-10">
+<body class="bg-gray-100 p-4 sm:p-6 md:p-8 flex items-center justify-center min-h-screen">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-4xl p-6 sm:p-8 md:p-10">
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Progres Hafalan Santri</h1>
             <a href="{{ route('dashboard') }}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-75 transition duration-150 ease-in-out">
@@ -42,9 +25,7 @@
         </div>
 
         <div class="mb-6 text-gray-700">
-            {{-- GANTI $santri->nama MENJADI $santri->nama_lengkap --}}
             <p class="text-lg mb-2"><span class="font-semibold">Nama Santri:</span> {{ $santri->nama_lengkap ?? 'N/A' }}</p>
-            {{-- GANTI $santri->nis MENJADI $santri->nisn --}}
             <p class="text-lg"><span class="font-semibold">NIS:</span> {{ $santri->nisn ?? 'N/A' }}</p>
         </div>
 
@@ -54,8 +35,8 @@
                     <div class="bg-gray-50 p-5 rounded-lg shadow-sm border border-gray-200">
                         <h3 class="text-xl font-semibold text-gray-800 mb-3">{{ $data['nama_kitab'] ?? 'Nama Kitab Tidak Diketahui' }}</h3>
                         <p class="text-gray-600 mb-2">Progres: {{ $data['progress_point'] ?? '0' }} / {{ $data['total_target_units'] ?? '0' }} {{ $data['unit_type'] ?? 'Bait' }}</p>
-                        <div class="progress-bar-container">
-                            <div class="progress-bar bg-green-500" style="width: {{ $data['percentage'] ?? 0 }}%;"></div>
+                        <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                            <div class="bg-green-500 h-full rounded-full transition-all duration-500 ease-in-out" style="width: {{ $data['percentage'] ?? 0 }}%;"></div>
                         </div>
                         <p class="text-sm text-gray-500 mt-2 text-right">{{ round($data['percentage'] ?? 0, 2) }}%</p>
                     </div>

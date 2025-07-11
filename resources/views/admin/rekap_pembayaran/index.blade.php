@@ -3,37 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rekap Pembayaran</title>
-    <!-- Tailwind CSS CDN -->
+    <title>Rekap Pembayaran Santri</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f4f7f6;
-        }
-        .container {
-            max-width: 100%;
-            padding: 1rem;
-        }
-        @media (min-width: 768px) {
-            .container {
-                max-width: 80%;
-                margin: 0 auto;
-                padding: 2rem;
-            }
         }
     </style>
 </head>
-<body class="bg-gray-100 flex items-center justify-center min-h-screen">
-    <div class="container bg-white p-6 rounded-lg shadow-xl w-full">
+<body class="bg-gray-100 flex flex-col items-center justify-center min-h-screen p-4">
+    <div class="container bg-white p-6 rounded-lg shadow-xl w-full max-w-full md:max-w-4xl lg:max-w-6xl mx-auto">
         <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">Rekap Pembayaran Santri</h1>
 
-        <!-- Filter Form (Santri & Bulan) -->
         <form action="{{ route('admin.rekap.pembayaran.index') }}" method="GET" class="mb-6 bg-gray-50 p-4 rounded-lg shadow-sm">
-            <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4">
+            <div class="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 md:space-x-4">
                 {{-- Filter Santri --}}
-                <div class="w-full md:w-1/2">
+                <div class="w-full md:w-1/2 lg:w-2/5">
                     <label for="santri_id" class="block text-sm font-medium text-gray-700 mb-1">Filter Santri:</label>
                     <select name="santri_id" id="santri_id" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md shadow-sm">
                         <option value="">-- Pilih Santri --</option>
@@ -46,7 +32,7 @@
                 </div>
 
                 {{-- Filter Bulan --}}
-                <div class="w-full md:w-1/2">
+                <div class="w-full md:w-1/2 lg:w-2/5">
                     <label for="month" class="block text-sm font-medium text-gray-700 mb-1">Filter Bulan:</label>
                     <select name="month" id="month" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md shadow-sm">
                         <option value="">Semua Bulan</option>
@@ -59,7 +45,7 @@
                 </div>
 
                 {{-- Tombol Filter & Reset --}}
-                <div class="w-full md:w-auto mt-4 md:mt-0 flex flex-col md:flex-row justify-center md:justify-start space-y-2 md:space-y-0 md:space-x-2">
+                <div class="w-full md:w-auto mt-4 md:mt-0 flex flex-col md:flex-row justify-center md:justify-start space-y-2 md:space-y-0 md:space-x-2 lg:w-1/5">
                     <button type="submit" class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out">
                         Terapkan Filter
                     </button>
@@ -72,7 +58,6 @@
             </div>
         </form>
 
-        <!-- Flash Messages (Success/Error) -->
         @if (session('success'))
             <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4" role="alert">
                 <strong class="font-bold">Sukses!</strong>
@@ -87,7 +72,6 @@
             </div>
         @endif
 
-        <!-- Payment Table -->
         <div class="overflow-x-auto rounded-lg shadow-md">
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-200">

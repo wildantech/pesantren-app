@@ -20,17 +20,32 @@ use App\Http\Controllers\{
     PerizinanController,
     UserController,
     HafalanSantriController,
-    RekapPembayaranController
+    RekapPembayaranController,
+    PondokInfoController,
+    KepengurusanController, // Pastikan ini diimpor
+    PengurusJadwalController
 };
 use App\Http\Controllers\Auth\WaliRegisterController;
-use App\Http\Controllers\Ustadz\HafalanSetoranController; // <<< PASTIKAN INI DI-IMPORT
+use App\Http\Controllers\Ustadz\HafalanSetoranController;
+use Illuminate\Support\Facades\Auth;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| contains the "web" middleware group. Now create something great!
+|
+*/
+
+// Rute untuk halaman utama (welcome)
+Route::get('/', [KontenInformasiController::class, 'showWelcomePage'])->name('welcome');
 
 // Rute untuk registrasi wali
 Route::get('/register-wali', [WaliRegisterController::class, 'showForm'])->name('register.wali');
 Route::post('/register-wali', [WaliRegisterController::class, 'submitForm'])->name('register.wali.submit');
-
-// Rute awal (welcome)
-Route::get('/', fn () => view('welcome'));
 
 // Rute resource untuk Hafalan Santri (jika ini untuk manajemen global HafalanSantri)
 Route::resource('hafalan_santri', HafalanSantriController::class);
@@ -39,18 +54,23 @@ Route::resource('hafalan_santri', HafalanSantriController::class);
 Route::get('/admin/pembayaran/{id}/cetak', [PembayaranController::class, 'cetak'])->name('admin.pembayaran.cetak');
 Route::post('/upload-kwitansi/{id}', [PembayaranController::class, 'uploadKwitansi'])->name('upload.kwitansi');
 
+// Rute untuk detail konten informasi publik
+Route::get('/konten-informasi/{kontenInformasi:slug}', [KontenInformasiController::class, 'showPublic'])->name('konten-informasi.show-public');
+
+
 // Grup rute yang memerlukan autentikasi
 Route::middleware(['auth'])->group(function () {
 
     // Dashboard sesuai role pengguna
     Route::get('/dashboard', function () {
-        if (auth()->user()->hasRole('Admin')) {
+        $user = Auth::user();
+        if ($user->hasRole('Admin')) {
             return redirect()->route('admin.dashboard');
-        } elseif (auth()->user()->hasRole('Ustadz')) {
+        } elseif ($user->hasRole('Ustadz')) {
             return redirect()->route('ustadz.dashboard');
-        } elseif (auth()->user()->hasRole('Wali Santri')) {
+        } elseif ($user->hasRole('Wali Santri')) {
             return view('dashboard.wali');
-        } elseif (auth()->user()->hasRole('Santri')) {
+        } elseif ($user->hasRole('Santri')) {
             return redirect()->route('santri.dashboard');
         } else {
             return view('dashboard');
@@ -69,12 +89,11 @@ Route::middleware(['auth'])->group(function () {
     */
     Route::middleware(['role:Admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('dashboard');
-// Route untuk rekap pembayaran
-    Route::get('/rekap-pembayaran', [RekapPembayaranController::class, 'index'])->name('rekap.pembayaran.index');
-    // Ing grup rute admin
- Route::get('kelas/{kelas}/atur-hafalan', [KelasController::class, 'aturHafalanForm'])->name('kelas.atur_hafalan');
-    Route::post('kelas/{kelas}/simpan-hafalan', [KelasController::class, 'simpanHafalan'])->name('kelas.simpan_hafalan');
+        Route::get('/rekap-pembayaran', [RekapPembayaranController::class, 'index'])->name('rekap.pembayaran.index');
+        Route::get('kelas/{kelas}/atur-hafalan', [KelasController::class, 'aturHafalanForm'])->name('kelas.atur_hafalan');
+        Route::post('kelas/{kelas}/simpan-hafalan', [KelasController::class, 'simpanHafalan'])->name('kelas.simpan_hafalan');
 
+        Route::resource('pelanggaran', PelanggaranController::class);
 
         // Manajemen Kehadiran (khusus Admin)
         Route::get('/kehadiran', [KehadiranController::class, 'adminOverallRecap'])->name('kehadiran.index');
@@ -91,7 +110,7 @@ Route::middleware(['auth'])->group(function () {
         Route::resources([
             'users'             => UserController::class,
             'santri'            => SantriController::class,
-            'ustadz'            => UstadzController::class, // Ini adalah UstadzController utama
+            'ustadz'            => UstadzController::class,
             'walis'             => WaliController::class,
             'mapel'             => MataPelajaranController::class,
             'jadwal-pelajaran'  => JadwalPelajaranController::class,
@@ -102,12 +121,18 @@ Route::middleware(['auth'])->group(function () {
             'konten-informasi'  => KontenInformasiController::class,
             'pelanggaran'       => PelanggaranController::class,
             'perizinan'         => PerizinanController::class,
+            'kepengurusan'      => KepengurusanController::class, // Pastikan ini ada dan tidak di-except
         ]);
 
         // Rute resource untuk Kelas dengan parameter yang jelas
         Route::resource('kelas', KelasController::class)->parameters([
             'kelas' => 'kelas'
         ]);
+
+        // Rute untuk mengelola informasi pondok
+        Route::get('/pondok-info', [PondokInfoController::class, 'edit'])->name('pondok_info.edit');
+        Route::put('/pondok-info', [PondokInfoController::class, 'update'])->name('pondok_info.update');
+
 
         // Rute view untuk pengaturan admin
         Route::view('/pengaturan', 'admin.pengaturan.index')->name('pengaturan.index');
@@ -120,15 +145,15 @@ Route::middleware(['auth'])->group(function () {
     */
     Route::middleware(['role:Ustadz'])->prefix('ustadz')->name('ustadz.')->group(function () {
         Route::get('/dashboard', [UstadzController::class, 'dashboard'])->name('dashboard');
-
+        Route::get('/rapor', [UstadzController::class, 'showRaporIndex'])->name('rapor.index');
+        Route::get('/rapor/{santriId}', [UstadzController::class, 'showRaporDetail'])->name('rapor.show');
         // Rute untuk Setoran Hafalan
         Route::get('hafalan-santri', [HafalanSantriController::class, 'index'])->name('hafalan_santri.index');
-    Route::get('hafalan-santri/{santri}/edit', [HafalanSantriController::class, 'editProgress'])->name('hafalan_santri.edit_progress');
-    Route::post('hafalan-santri/{santri}/update', [HafalanSantriController::class, 'storeUpdateProgress'])->name('hafalan_santri.store_update_progress');
+        Route::get('hafalan-santri/{santri}/edit', [HafalanSantriController::class, 'editProgress'])->name('hafalan_santri.edit_progress');
+        Route::post('hafalan-santri/{santri}/update', [HafalanSantriController::class, 'storeUpdateProgress'])->name('hafalan_santri.store_update_progress');
 
 
         // Rute untuk menampilkan progres hafalan santri oleh Ustadz
-        // Ini adalah koreksi dari sebelumnya yang menggunakan SantriController
         Route::get('/santri/{santri_id}/progress', [HafalanSetoranController::class, 'showHafalanProgress'])->name('santri.showHafalanProgress');
 
         Route::get('izin-mapel', [UstadzController::class, 'izinMapelSaya'])->name('izin.mapel');
@@ -157,6 +182,9 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('/presensi/{jadwal}/form', [KehadiranController::class, 'formIsiPresensi'])->name('presensi.form');
         Route::get('/jadwal', [JadwalPelajaranController::class, 'ustadzIndex'])->name('jadwal.index');
+
+        // Rute baru untuk jadwal Imam/Mujahadah Ustadz
+        Route::get('/jadwal-imam', [UstadzController::class, 'showImamSchedules'])->name('jadwal.imam');
     });
 
     /*
@@ -184,21 +212,30 @@ Route::middleware(['auth'])->group(function () {
     | Rute Santri
     |--------------------------------------------------------------------------
     */
+
+    
     Route::middleware(['role:Santri'])->prefix('santri')->name('santri.')->group(function () {
         Route::get('/dashboard', [SantriController::class, 'dashboardSantri'])->name('dashboard');
         Route::get('/jadwal', [SantriController::class, 'showJadwal'])->name('jadwal');
         Route::get('/nilai', [SantriController::class, 'showNilai'])->name('nilai');
         Route::get('/kehadiran', [SantriController::class, 'showKehadiranPribadi'])->name('kehadiran');
         Route::get('/pelanggaran', [SantriController::class, 'showPelanggaran'])->name('pelanggaran');
-        Route::get('/perizinan', [SantriController::class, 'showPerizinanForm'])->name('perizinan');
+        Route::get('/perizinan', [PerizinanController::class, 'createFormSantri'])->name('perizinan');
         Route::post('/perizinan', [PerizinanController::class, 'store'])->name('perizinan.store');
         Route::get('/perizinan/create', [PerizinanController::class, 'createFormSantri'])->name('perizinan.create');
 
         Route::get('/hafalan-progress', [SantriController::class, 'showHafalanProgress'])->name('hafalan.progress.index');
         
-
         // Tambahkan ini untuk rute izin per mapel
         Route::post('/perizinan/izin-mapel', [PerizinanController::class, 'storeIzinMapelSantri'])->name('perizinan.storeMapel');
+
+        // Rute Khusus untuk Pengurus (Santri yang memiliki jabatan kepengurusan)
+        Route::get('/pengurus/jadwal', [PengurusJadwalController::class, 'index'])->name('pengurus.jadwal.index');
+        Route::get('/pengurus/jadwal/create', [PengurusJadwalController::class, 'create'])->name('pengurus.jadwal.create');
+        Route::post('/pengurus/jadwal', [PengurusJadwalController::class, 'store'])->name('pengurus.jadwal.store');
+        Route::get('/pengurus/jadwal/{jadwal_pengurus}/edit', [PengurusJadwalController::class, 'edit'])->name('pengurus.jadwal.edit');
+        Route::put('/pengurus/jadwal/{jadwal_pengurus}', [PengurusJadwalController::class, 'update'])->name('pengurus.jadwal.update');
+        Route::delete('/pengurus/jadwal/{jadwal_pengurus}', [PengurusJadwalController::class, 'destroy'])->name('pengurus.jadwal.destroy');
     });
 });
 

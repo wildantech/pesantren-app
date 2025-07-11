@@ -1,58 +1,156 @@
-@extends('layouts.app')
+@extends('layouts.tailwind') {{-- Pastikan Anda menggunakan layout yang sesuai dengan Tailwind --}}
+
+@section('title', 'Daftar Pengajuan Izin Santri')
 
 @section('content')
-<div class="container">
-    <h3 class="mb-4">Daftar Pengajuan Izin Santri</h3>
+<div class="container mx-auto px-4 py-8">
+    <h3 class="text-3xl font-bold text-gray-800 mb-6 text-center">Daftar Pengajuan Izin Santri</h3>
 
     @if(session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <strong class="font-bold">Sukses!</strong>
+            <span class="block sm:inline">{{ session('success') }}</span>
         </div>
     @endif
 
-    @if($perizinan->count())
-        <table class="table table-bordered table-hover table-sm">
-            <thead class="table-light">
-                <tr>
-                    <th>Nama Santri</th>
-                    <th>Kelas</th>
-                    <th>Tanggal</th>
-                    <th>Alasan</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($perizinan as $p)
-                    <tr>
-                        <td>{{ $p->santri->nama_lengkap }}</td>
-                        <td>{{ $p->santri->kelas->nama_kelas ?? '-' }}</td>
-                        <td>{{ \Carbon\Carbon::parse($p->tanggal_pengajuan)->translatedFormat('d M Y') }}</td>
-                        <td>{{ $p->alasan_izin }}</td>
-                        <td>
-                            <span class="badge bg-secondary">{{ $p->status_persetujuan }}</span>
-                        </td>
-                        <td>
-                            <form action="{{ route('ustadz.perizinan.setujui', $p->id) }}" method="POST" class="d-inline">
-                                @csrf
-                                <input type="hidden" name="status_persetujuan" value="Disetujui">
-                                <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Setujui izin ini?')">Setujui</button>
-                            </form>
-
-                            <form action="{{ route('ustadz.perizinan.setujui', $p->id) }}" method="POST" class="d-inline">
-                                @csrf
-                                <input type="hidden" name="status_persetujuan" value="Ditolak">
-                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Tolak izin ini?')">Tolak</button>
-                            </form>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    @else
-        <div class="alert alert-info">
-            Tidak ada pengajuan izin yang menunggu persetujuan hari ini.
+    @if(session('error'))
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <strong class="font-bold">Gagal!</strong>
+            <span class="block sm:inline">{{ session('error') }}</span>
         </div>
     @endif
+
+    <div class="bg-white shadow-md rounded-lg p-6">
+        @if($perizinan->count())
+            <div class="overflow-x-auto rounded-lg shadow-sm">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider rounded-tl-lg">Nama Santri</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Kelas</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Tanggal Pengajuan</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Alasan</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Status</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider rounded-tr-lg">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-100">
+                        @foreach($perizinan as $p)
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">{{ $p->santri->nama_lengkap ?? '-' }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $p->santri->kelas->nama_kelas ?? '-' }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ \Carbon\Carbon::parse($p->tanggal_pengajuan)->translatedFormat('d M Y') }}</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">{{ $p->alasan_izin }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                    @php
+                                        $statusClass = '';
+                                        switch($p->status_persetujuan) {
+                                            case 'Disetujui':
+                                                $statusClass = 'bg-green-100 text-green-800';
+                                                break;
+                                            case 'Ditolak':
+                                                $statusClass = 'bg-red-100 text-red-800';
+                                                break;
+                                            case 'Pending':
+                                                $statusClass = 'bg-yellow-100 text-yellow-800';
+                                                break;
+                                            default:
+                                                $statusClass = 'bg-gray-100 text-gray-800';
+                                                break;
+                                        }
+                                    @endphp
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $statusClass }}">
+                                        {{ $p->status_persetujuan }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <div class="flex space-x-2">
+                                        {{-- Tombol Setujui --}}
+                                        <button type="button"
+                                                class="btn-action bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg text-xs transition duration-300 ease-in-out transform hover:scale-105"
+                                                data-id="{{ $p->id }}"
+                                                data-status="Disetujui"
+                                                data-action="{{ route('ustadz.perizinan.setujui', $p->id) }}"
+                                                data-message="Setujui izin ini?">
+                                            Setujui
+                                        </button>
+
+                                        {{-- Tombol Tolak --}}
+                                        <button type="button"
+                                                class="btn-action bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg text-xs transition duration-300 ease-in-out transform hover:scale-105"
+                                                data-id="{{ $p->id }}"
+                                                data-status="Ditolak"
+                                                data-action="{{ route('ustadz.perizinan.setujui', $p->id) }}"
+                                                data-message="Tolak izin ini?">
+                                            Tolak
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded relative text-center" role="alert">
+                Tidak ada pengajuan izin yang menunggu persetujuan.
+            </div>
+        @endif
+    </div>
 </div>
+
+{{-- Custom Modal for Confirmation --}}
+<div id="confirmationModal" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center hidden z-50">
+    <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full">
+        <h4 class="text-lg font-bold text-gray-800 mb-4" id="modalTitle">Konfirmasi Aksi</h4>
+        <p class="text-gray-700 mb-6" id="modalMessage">Apakah Anda yakin ingin melakukan aksi ini?</p>
+        <form id="modalForm" method="POST">
+            @csrf
+            <input type="hidden" name="_method" value="POST"> {{-- Default to POST, will be updated to PUT if needed for specific routes --}}
+            <input type="hidden" name="status_persetujuan" id="modalStatusInput">
+            <div class="flex justify-end space-x-3">
+                <button type="button" id="cancelButton" class="px-4 py-2 bg-gray-300 text-gray-800 rounded-md hover:bg-gray-400 transition">Batal</button>
+                <button type="submit" id="confirmButton" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">Konfirmasi</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('confirmationModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalForm = document.getElementById('modalForm');
+        const modalStatusInput = document.getElementById('modalStatusInput');
+        const cancelButton = document.getElementById('cancelButton');
+        const actionButtons = document.querySelectorAll('.btn-action');
+
+        actionButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const id = this.dataset.id;
+                const status = this.dataset.status;
+                const actionUrl = this.dataset.action;
+                const message = this.dataset.message;
+
+                modalTitle.textContent = `Konfirmasi ${status === 'Disetujui' ? 'Persetujuan' : 'Penolakan'}`;
+                modalMessage.textContent = message;
+                modalForm.action = actionUrl;
+                modalStatusInput.value = status;
+                modal.classList.remove('hidden');
+            });
+        });
+
+        cancelButton.addEventListener('click', function() {
+            modal.classList.add('hidden');
+        });
+
+        // Optional: Close modal if clicking outside
+        modal.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                modal.classList.add('hidden');
+            }
+        });
+    });
+</script>
 @endsection

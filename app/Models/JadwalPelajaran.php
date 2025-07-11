@@ -4,10 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\MataPelajaran;
-use App\Models\Kelas;
-use App\Models\Ustadz;
-use Carbon\Carbon;
+use App\Models\MataPelajaran; // Pastikan ini ada
+use App\Models\Kelas; // Pastikan ini ada
+use App\Models\Ustadz; // Pastikan ini ada
+use Carbon\Carbon; // Pastikan ini ada
 
 
 class JadwalPelajaran extends Model
@@ -27,29 +27,36 @@ class JadwalPelajaran extends Model
         'ruang_kelas',
     ];
 
-    // Relasi: JadwalPelajaran (many) to Kelas (one)
-   // Di model JadwalPelajaran.php
-public function mataPelajaran()
-{
-    return $this->belongsTo(MataPelajaran::class, 'mata_pelajaran_id');
-}
-
-
-public function kelas() {
-    return $this->belongsTo(Kelas::class);
-}
-
-
-    // Relasi: JadwalPelajaran (many) to Ustadz (one)
-    public function ustadz()
-{
-    return $this->belongsTo(Ustadz::class, 'ustadz_id');
-}
-    
-    public function getNamaMataPelajaranAttribute()
+    // DEFINISIKAN RELASI DENGAN BENAR
+    public function kelas()
     {
-        return $this->mataPelajaran->nama ?? '-';
+        return $this->belongsTo(Kelas::class);
     }
 
-   
+    public function mataPelajaran()
+    {
+        return $this->belongsTo(MataPelajaran::class, 'mata_pelajaran_id');
+    }
+
+    public function ustadz()
+    {
+        return $this->belongsTo(Ustadz::class, 'ustadz_id');
+    }
+
+    // PASTIKAN TIDAK ADA ACCESSOR SEPERTI INI YANG MUNGKIN MENGAKSES RELASI SECARA LANGSUNG
+    // Jika Anda memiliki ini, HAPUS atau GANTI namanya:
+    /*
+    public function getNamaMapelAttribute()
+    {
+        // Ini bisa menyebabkan masalah jika mataPelajaran belum dimuat
+        return $this->mataPelajaran->nama_mapel ?? '-';
+    }
+    */
+
+    // Jika Anda ingin accessor, pastikan namanya unik dan tidak konflik dengan nama relasi
+    // Contoh:
+    // public function getNamaMataPelajaranLengkapAttribute()
+    // {
+    //     return $this->mataPelajaran->nama_mapel ?? '-';
+    // }
 }

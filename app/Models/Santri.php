@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Kelas;
+use App\Models\Perizinan;
+use App\Models\HafalanSantri;
+use App\Models\Kehadiran;
+use Illuminate\Database\Eloquent\Relations\MorphToMany; 
 
 class Santri extends Model
 {
@@ -92,4 +97,21 @@ public function wali()
 {
     return $this->belongsTo(Wali::class);
 }
+
+    // Relasi: Santri (one) to Kehadiran (many)
+    public function kehadiran(): HasMany
+    {
+        return $this->hasMany(Kehadiran::class, 'santri_id');
+    }
+
+    // Method untuk mendapatkan umur santri
+   public function kepengurusan(): HasMany // <<< BARIS INI YANG DITAMBAHKAN
+    {
+        return $this->hasMany(Kepengurusan::class);
+    }
+ 
+     public function jadwalPengurus(): MorphToMany
+    {
+        return $this->morphToMany(JadwalPengurus::class, 'anggota', 'jadwal_pengurus_anggota');
+    }
 }

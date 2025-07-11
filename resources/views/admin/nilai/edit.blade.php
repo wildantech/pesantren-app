@@ -1,59 +1,97 @@
-@extends('layouts.app')
+@extends('layouts.tailwind')
+
+@section('title', 'Edit Nilai Santri')
 
 @section('content')
-<div class="container">
-    <h1>Edit Nilai Santri</h1>
+<div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-2xl mx-auto my-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">Edit Nilai Santri</h1>
+
+    @if ($errors->any())
+        <div class="mb-6 px-4 py-3 bg-red-100 border border-red-400 text-red-700 rounded relative">
+            <strong class="font-bold">Terjadi kesalahan!</strong>
+            <ul class="mt-2 list-disc list-inside">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     <form action="{{ route('admin.nilai.update', $nilai->id) }}" method="POST">
         @csrf
         @method('PUT')
 
-        <div class="mb-3">
-            <label for="santri_id" class="form-label">Santri</label>
-            <select name="santri_id" class="form-control" disabled>
+        <div class="mb-4">
+            <label for="santri_id" class="block text-gray-700 text-sm font-bold mb-2">Santri</label>
+            {{-- Input santri_id dan mata_pelajaran_id dinonaktifkan karena tidak boleh diubah --}}
+            <select name="santri_id" id="santri_id" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 bg-gray-100 cursor-not-allowed leading-tight focus:outline-none focus:shadow-outline" disabled>
                 <option value="{{ $nilai->santri->id }}">{{ $nilai->santri->nama_lengkap }}</option>
             </select>
         </div>
 
-        <div class="mb-3">
-            <label for="mata_pelajaran_id" class="form-label">Mata Pelajaran</label>
-            <select name="mata_pelajaran_id" class="form-control" disabled>
+        <div class="mb-4">
+            <label for="mata_pelajaran_id" class="block text-gray-700 text-sm font-bold mb-2">Mata Pelajaran</label>
+            <select name="mata_pelajaran_id" id="mata_pelajaran_id" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 bg-gray-100 cursor-not-allowed leading-tight focus:outline-none focus:shadow-outline" disabled>
                 <option value="{{ $nilai->mataPelajaran->id }}">{{ $nilai->mataPelajaran->nama_mapel }}</option>
             </select>
         </div>
 
-        <div class="row">
-            <div class="col">
-                <label for="nilai_hafalan">Nilai Hafalan</label>
-                <input type="number" name="nilai_hafalan" value="{{ $nilai->nilai_hafalan }}" class="form-control" required>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div>
+                <label for="nilai_hafalan" class="block text-gray-700 text-sm font-bold mb-2">Nilai Hafalan</label>
+                <input type="number" name="nilai_hafalan" id="nilai_hafalan" value="{{ old('nilai_hafalan', $nilai->nilai_hafalan) }}" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-indigo-500 @error('nilai_hafalan') border-red-500 @enderror" required min="0" max="100">
+                @error('nilai_hafalan')
+                    <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+                @enderror
             </div>
-            <div class="col">
-                <label for="nilai_pembacaan">Nilai Pembacaan</label>
-                <input type="number" name="nilai_pembacaan" value="{{ $nilai->nilai_pembacaan }}" class="form-control" required>
+            <div>
+                <label for="nilai_pembacaan" class="block text-gray-700 text-sm font-bold mb-2">Nilai Pembacaan</label>
+                <input type="number" name="nilai_pembacaan" id="nilai_pembacaan" value="{{ old('nilai_pembacaan', $nilai->nilai_pembacaan) }}" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-indigo-500 @error('nilai_pembacaan') border-red-500 @enderror" required min="0" max="100">
+                @error('nilai_pembacaan')
+                    <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+                @enderror
             </div>
-            <div class="col">
-                <label for="nilai_pemahaman">Nilai Pemahaman</label>
-                <input type="number" name="nilai_pemahaman" value="{{ $nilai->nilai_pemahaman }}" class="form-control" required>
+            <div>
+                <label for="nilai_pemahaman" class="block text-gray-700 text-sm font-bold mb-2">Nilai Pemahaman</label>
+                <input type="number" name="nilai_pemahaman" id="nilai_pemahaman" value="{{ old('nilai_pemahaman', $nilai->nilai_pemahaman) }}" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-indigo-500 @error('nilai_pemahaman') border-red-500 @enderror" required min="0" max="100">
+                @error('nilai_pemahaman')
+                    <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+                @enderror
             </div>
         </div>
 
-        <div class="mb-3 mt-3">
-            <label for="semester">Semester</label>
-            <input type="text" name="semester" value="{{ $nilai->semester }}" class="form-control" required>
+        <div class="mb-4">
+            <label for="semester" class="block text-gray-700 text-sm font-bold mb-2">Semester</label>
+            <input type="text" name="semester" id="semester" value="{{ old('semester', $nilai->semester) }}" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-indigo-500 @error('semester') border-red-500 @enderror" required placeholder="Contoh: Ganjil">
+            @error('semester')
+                <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+            @enderror
         </div>
 
-        <div class="mb-3">
-            <label for="tahun_ajaran">Tahun Ajaran</label>
-            <input type="text" name="tahun_ajaran" value="{{ $nilai->tahun_ajaran }}" class="form-control" required>
+        <div class="mb-4">
+            <label for="tahun_ajaran" class="block text-gray-700 text-sm font-bold mb-2">Tahun Ajaran</label>
+            <input type="text" name="tahun_ajaran" id="tahun_ajaran" value="{{ old('tahun_ajaran', $nilai->tahun_ajaran) }}" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-indigo-500 @error('tahun_ajaran') border-red-500 @enderror" required placeholder="Contoh: 2023/2024">
+            @error('tahun_ajaran')
+                <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+            @enderror
         </div>
 
-        <div class="mb-3">
-            <label for="catatan_ustadz">Catatan</label>
-            <textarea name="catatan_ustadz" class="form-control" rows="3">{{ $nilai->catatan_ustadz }}</textarea>
+        <div class="mb-6">
+            <label for="catatan_ustadz" class="block text-gray-700 text-sm font-bold mb-2">Catatan (Opsional)</label>
+            <textarea name="catatan_ustadz" id="catatan_ustadz" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-indigo-500 @error('catatan_ustadz') border-red-500 @enderror" rows="3">{{ old('catatan_ustadz', $nilai->catatan_ustadz) }}</textarea>
+            @error('catatan_ustadz')
+                <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+            @enderror
         </div>
 
-        <button type="submit" class="btn btn-primary">Update</button>
-        <a href="{{ route('admin.nilai.index') }}" class="btn btn-secondary">Kembali</a>
+        <div class="flex items-center justify-between">
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition">
+                Update
+            </button>
+            <a href="{{ route('admin.nilai.index') }}" class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition">
+                Kembali
+            </a>
+        </div>
     </form>
 </div>
 @endsection

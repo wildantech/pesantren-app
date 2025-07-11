@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <meta charset="UTF-8">
@@ -337,6 +338,7 @@
 
     {{-- BARIS PENTING INI DITAMBAHKAN! --}}
     @stack('scripts') 
+
 
 </body>
 </html>

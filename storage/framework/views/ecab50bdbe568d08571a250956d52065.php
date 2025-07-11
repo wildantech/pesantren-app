@@ -1,58 +1,55 @@
-
+ 
 
 <?php $__env->startSection('title', 'Dashboard Wali Santri'); ?>
 
 <?php $__env->startSection('content'); ?>
-<div class="container-fluid">
+<div class="container mx-auto px-4 py-8">
 
     
-    <div class="row">
-        <div class="col-12 mb-4">
-            <div class="card shadow h-100 py-3 px-4">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h5 class="text-primary">Selamat Datang, <?php echo e(Auth::user()->name); ?>!</h5>
-                        <p class="text-muted mb-0">Pantau informasi perkembangan putra/putri Anda di sini.</p>
-                        
-                        <?php if(isset($pesan_error_santri)): ?>
-                            <div class="alert alert-danger mt-2" role="alert">
-                                <?php echo e($pesan_error_santri); ?>
+    <div class="mb-6">
+        <div class="bg-white shadow-md rounded-lg p-6 flex justify-between items-center">
+            <div>
+                <h5 class="text-xl font-semibold text-indigo-700 mb-1">Selamat Datang, <?php echo e(Auth::user()->name); ?>!</h5>
+                <p class="text-gray-600 mb-0">Pantau informasi perkembangan putra/putri Anda di sini.</p>
+                
+                <?php if(isset($pesan_error_santri)): ?>
+                    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mt-2" role="alert">
+                        <?php echo e($pesan_error_santri); ?>
 
-                            </div>
-                        <?php endif; ?>
                     </div>
-                    <i class="fas fa-restroom fa-3x text-gray-300"></i>
-                </div>
+                <?php endif; ?>
             </div>
+            <i class="fas fa-restroom text-gray-300 text-4xl"></i>
         </div>
     </div>
 
     
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card shadow">
-                <div class="card-header py-3 bg-info text-white d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold">Perkembangan Nilai Anak</h6>
+    <div class="mb-6">
+        <div class="bg-white shadow-md rounded-lg">
+            <div class="bg-indigo-600 text-white py-3 px-4 rounded-t-lg flex justify-between items-center">
+                <h6 class="font-bold">Perkembangan Nilai Anak</h6>
+                
+                <?php if(isset($santriAnak) && !empty($santriAnak)): ?>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-white text-indigo-700">Santri: <?php echo e($santriAnak->nama_lengkap); ?></span>
+                <?php endif; ?>
+            </div>
+            <div class="p-4">
+                
+                <?php if(isset($nilaiChartData) && !empty($nilaiChartData['labels']) && count($nilaiChartData['labels']) > 1): ?>
+                    <div class="relative h-64"> 
+                        <canvas id="nilaiChart"></canvas>
+                    </div>
+                <?php else: ?>
                     
-                    <?php if(isset($santriAnak) && !empty($santriAnak)): ?>
-                        <span class="badge bg-light text-info">Santri: <?php echo e($santriAnak->nama_lengkap); ?></span>
-                    <?php endif; ?>
-                </div>
-                <div class="card-body">
-                    
-                    <?php if(isset($nilaiChartData) && !empty($nilaiChartData['labels']) && count($nilaiChartData['labels']) > 1): ?>
-                        <canvas id="nilaiChart" height="100"></canvas>
-                    <?php else: ?>
+                    <div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded relative text-center" role="alert">
+                        <strong class="font-bold">Informasi!</strong>
+                        <span class="block sm:inline">Belum ada data nilai yang cukup untuk menampilkan grafik perkembangan.</span>
                         
-                        <div class="alert alert-info text-center" role="alert">
-                            Belum ada data nilai yang cukup untuk menampilkan grafik perkembangan.
-                            
-                            <?php if(!isset($santriAnak) || empty($santriAnak)): ?>
-                                <br>Pastikan santri anak Anda sudah terdaftar dan terhubung.
-                            <?php endif; ?>
-                        </div>
-                    <?php endif; ?>
-                </div>
+                        <?php if(!isset($santriAnak) || empty($santriAnak)): ?>
+                            <br><span class="block sm:inline">Pastikan santri anak Anda sudah terdaftar dan terhubung.</span>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -61,31 +58,27 @@
     <?php
         // Definisi data untuk kartu-kartu navigasi
         $cards = [
-            ['title' => 'Informasi Anak', 'desc' => 'Lihat Profil', 'icon' => 'fa-child', 'color' => 'primary', 'route' => 'wali.info', 'btn' => 'Lihat Info'],
-            ['title' => 'Pembayaran', 'desc' => 'Status Pembayaran', 'icon' => 'fa-dollar-sign', 'color' => 'success', 'route' => 'wali.pembayaran.index', 'btn' => 'Cek Pembayaran'],
-            ['title' => 'Nilai Anak', 'desc' => 'Perkembangan Akademik', 'icon' => 'fa-chart-line', 'color' => 'info', 'route' => 'wali.nilai.index', 'btn' => 'Lihat Nilai'],
-            ['title' => 'Kehadiran', 'desc' => 'Presensi Anak', 'icon' => 'fa-user-clock', 'color' => 'warning', 'route' => 'wali.kehadiran.index', 'btn' => 'Lihat Detail'],
-            ['title' => 'Perizinan', 'desc' => 'Ajukan Izin', 'icon' => 'fa-file-signature', 'color' => 'danger', 'route' => 'wali.perizinan.index', 'btn' => 'Lihat Perizinan'],
+            ['title' => 'Informasi Anak', 'desc' => 'Lihat Profil', 'icon' => 'fa-child', 'color' => 'indigo', 'route' => 'wali.info', 'btn' => 'Lihat Info'],
+            ['title' => 'Pembayaran', 'desc' => 'Status Pembayaran', 'icon' => 'fa-dollar-sign', 'color' => 'green', 'route' => 'wali.pembayaran.index', 'btn' => 'Cek Pembayaran'],
+            ['title' => 'Nilai Anak', 'desc' => 'Perkembangan Akademik', 'icon' => 'fa-chart-line', 'color' => 'blue', 'route' => 'wali.nilai.index', 'btn' => 'Lihat Nilai'],
+            ['title' => 'Kehadiran', 'desc' => 'Presensi Anak', 'icon' => 'fa-user-clock', 'color' => 'yellow', 'route' => 'wali.kehadiran.index', 'btn' => 'Lihat Detail'],
+            ['title' => 'Perizinan', 'desc' => 'Ajukan Izin', 'icon' => 'fa-file-signature', 'color' => 'red', 'route' => 'wali.perizinan.index', 'btn' => 'Lihat Perizinan'],
         ];
     ?>
 
-    <div class="row">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         
         <?php $__currentLoopData = $cards; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $card): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-        <div class="col-xl-4 col-md-6 mb-4">
-            <div class="card border-left-<?php echo e($card['color']); ?> shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <div class="text-xs font-weight-bold text-<?php echo e($card['color']); ?> text-uppercase mb-1"><?php echo e($card['title']); ?></div>
-                            <div class="h6 mb-0 font-weight-bold text-gray-800"><?php echo e($card['desc']); ?></div>
-                        </div>
-                        <i class="fas <?php echo e($card['icon']); ?> fa-2x text-gray-300"></i>
-                    </div>
-                    <div class="mt-3 text-end">
-                        <a href="<?php echo e(route($card['route'])); ?>" class="btn btn-sm btn-<?php echo e($card['color']); ?>"><?php echo e($card['btn']); ?></a>
-                    </div>
+        <div class="bg-white border-l-4 border-<?php echo e($card['color']); ?>-500 shadow-md rounded-lg p-6 flex flex-col justify-between h-full">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <div class="text-sm font-bold text-<?php echo e($card['color']); ?>-600 uppercase mb-1"><?php echo e($card['title']); ?></div>
+                    <div class="text-lg font-semibold text-gray-800"><?php echo e($card['desc']); ?></div>
                 </div>
+                <i class="fas <?php echo e($card['icon']); ?> text-gray-300 text-3xl"></i>
+            </div>
+            <div class="text-right">
+                <a href="<?php echo e(route($card['route'])); ?>" class="inline-block px-4 py-2 bg-<?php echo e($card['color']); ?>-600 text-white text-sm font-semibold rounded-lg hover:bg-<?php echo e($card['color']); ?>-700 transition duration-150 ease-in-out"><?php echo e($card['btn']); ?></a>
             </div>
         </div>
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
@@ -93,7 +86,7 @@
 </div>
 
 
-<?php $__env->startPush('scripts'); ?>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         // Mengambil data chart dari PHP, menggunakan null coalescing operator untuk fallback ke array kosong
@@ -189,8 +182,5 @@
         }
     });
 </script>
-<?php $__env->stopPush(); ?>
-
-
 <?php $__env->stopSection(); ?>
-<?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\pesantren-app\resources\views/dashboard/wali.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.tailwind', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\pesantren-app\resources\views/dashboard/wali.blade.php ENDPATH**/ ?>

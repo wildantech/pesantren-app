@@ -1,57 +1,54 @@
-@extends('layouts.app')
+@extends('layouts.tailwind') {{-- Pastikan Anda menggunakan layout 'tailwind' --}}
 
 @section('title', 'Dashboard Wali Santri')
 
 @section('content')
-<div class="container-fluid">
+<div class="container mx-auto px-4 py-8">
 
     {{-- Bagian Selamat Datang --}}
-    <div class="row">
-        <div class="col-12 mb-4">
-            <div class="card shadow h-100 py-3 px-4">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h5 class="text-primary">Selamat Datang, {{ Auth::user()->name }}!</h5>
-                        <p class="text-muted mb-0">Pantau informasi perkembangan putra/putri Anda di sini.</p>
-                        {{-- Menampilkan pesan error jika ada, dari controller --}}
-                        @isset($pesan_error_santri)
-                            <div class="alert alert-danger mt-2" role="alert">
-                                {{ $pesan_error_santri }}
-                            </div>
-                        @endisset
+    <div class="mb-6">
+        <div class="bg-white shadow-md rounded-lg p-6 flex justify-between items-center">
+            <div>
+                <h5 class="text-xl font-semibold text-indigo-700 mb-1">Selamat Datang, {{ Auth::user()->name }}!</h5>
+                <p class="text-gray-600 mb-0">Pantau informasi perkembangan putra/putri Anda di sini.</p>
+                {{-- Menampilkan pesan error jika ada, dari controller --}}
+                @isset($pesan_error_santri)
+                    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mt-2" role="alert">
+                        {{ $pesan_error_santri }}
                     </div>
-                    <i class="fas fa-restroom fa-3x text-gray-300"></i>
-                </div>
+                @endisset
             </div>
+            <i class="fas fa-restroom text-gray-300 text-4xl"></i>
         </div>
     </div>
 
     {{-- Bagian Grafik Perkembangan Nilai Anak --}}
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card shadow">
-                <div class="card-header py-3 bg-info text-white d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold">Perkembangan Nilai Anak</h6>
-                    {{-- Menampilkan nama santri jika $santriAnak ada dan tidak kosong --}}
-                    @if (isset($santriAnak) && !empty($santriAnak))
-                        <span class="badge bg-light text-info">Santri: {{ $santriAnak->nama_lengkap }}</span>
-                    @endif
-                </div>
-                <div class="card-body">
-                    {{-- Memeriksa apakah $nilaiChartData ada, tidak kosong, dan memiliki lebih dari satu label untuk grafik --}}
-                    @if (isset($nilaiChartData) && !empty($nilaiChartData['labels']) && count($nilaiChartData['labels']) > 1)
-                        <canvas id="nilaiChart" height="100"></canvas>
-                    @else
-                        {{-- Pesan jika data grafik tidak cukup atau tidak ada --}}
-                        <div class="alert alert-info text-center" role="alert">
-                            Belum ada data nilai yang cukup untuk menampilkan grafik perkembangan.
-                            {{-- Pesan tambahan jika santri anak belum terdaftar --}}
-                            @if (!isset($santriAnak) || empty($santriAnak))
-                                <br>Pastikan santri anak Anda sudah terdaftar dan terhubung.
-                            @endif
-                        </div>
-                    @endif
-                </div>
+    <div class="mb-6">
+        <div class="bg-white shadow-md rounded-lg">
+            <div class="bg-indigo-600 text-white py-3 px-4 rounded-t-lg flex justify-between items-center">
+                <h6 class="font-bold">Perkembangan Nilai Anak</h6>
+                {{-- Menampilkan nama santri jika $santriAnak ada dan tidak kosong --}}
+                @if (isset($santriAnak) && !empty($santriAnak))
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-white text-indigo-700">Santri: {{ $santriAnak->nama_lengkap }}</span>
+                @endif
+            </div>
+            <div class="p-4">
+                {{-- Memeriksa apakah $nilaiChartData ada, tidak kosong, dan memiliki lebih dari satu label untuk grafik --}}
+                @if (isset($nilaiChartData) && !empty($nilaiChartData['labels']) && count($nilaiChartData['labels']) > 1)
+                    <div class="relative h-64"> {{-- Set a fixed height for the canvas container --}}
+                        <canvas id="nilaiChart"></canvas>
+                    </div>
+                @else
+                    {{-- Pesan jika data grafik tidak cukup atau tidak ada --}}
+                    <div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded relative text-center" role="alert">
+                        <strong class="font-bold">Informasi!</strong>
+                        <span class="block sm:inline">Belum ada data nilai yang cukup untuk menampilkan grafik perkembangan.</span>
+                        {{-- Pesan tambahan jika santri anak belum terdaftar --}}
+                        @if (!isset($santriAnak) || empty($santriAnak))
+                            <br><span class="block sm:inline">Pastikan santri anak Anda sudah terdaftar dan terhubung.</span>
+                        @endif
+                    </div>
+                @endif
             </div>
         </div>
     </div>
@@ -60,31 +57,27 @@
     @php
         // Definisi data untuk kartu-kartu navigasi
         $cards = [
-            ['title' => 'Informasi Anak', 'desc' => 'Lihat Profil', 'icon' => 'fa-child', 'color' => 'primary', 'route' => 'wali.info', 'btn' => 'Lihat Info'],
-            ['title' => 'Pembayaran', 'desc' => 'Status Pembayaran', 'icon' => 'fa-dollar-sign', 'color' => 'success', 'route' => 'wali.pembayaran.index', 'btn' => 'Cek Pembayaran'],
-            ['title' => 'Nilai Anak', 'desc' => 'Perkembangan Akademik', 'icon' => 'fa-chart-line', 'color' => 'info', 'route' => 'wali.nilai.index', 'btn' => 'Lihat Nilai'],
-            ['title' => 'Kehadiran', 'desc' => 'Presensi Anak', 'icon' => 'fa-user-clock', 'color' => 'warning', 'route' => 'wali.kehadiran.index', 'btn' => 'Lihat Detail'],
-            ['title' => 'Perizinan', 'desc' => 'Ajukan Izin', 'icon' => 'fa-file-signature', 'color' => 'danger', 'route' => 'wali.perizinan.index', 'btn' => 'Lihat Perizinan'],
+            ['title' => 'Informasi Anak', 'desc' => 'Lihat Profil', 'icon' => 'fa-child', 'color' => 'indigo', 'route' => 'wali.info', 'btn' => 'Lihat Info'],
+            ['title' => 'Pembayaran', 'desc' => 'Status Pembayaran', 'icon' => 'fa-dollar-sign', 'color' => 'green', 'route' => 'wali.pembayaran.index', 'btn' => 'Cek Pembayaran'],
+            ['title' => 'Nilai Anak', 'desc' => 'Perkembangan Akademik', 'icon' => 'fa-chart-line', 'color' => 'blue', 'route' => 'wali.nilai.index', 'btn' => 'Lihat Nilai'],
+            ['title' => 'Kehadiran', 'desc' => 'Presensi Anak', 'icon' => 'fa-user-clock', 'color' => 'yellow', 'route' => 'wali.kehadiran.index', 'btn' => 'Lihat Detail'],
+            ['title' => 'Perizinan', 'desc' => 'Ajukan Izin', 'icon' => 'fa-file-signature', 'color' => 'red', 'route' => 'wali.perizinan.index', 'btn' => 'Lihat Perizinan'],
         ];
     @endphp
 
-    <div class="row">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {{-- Loop untuk menampilkan setiap kartu --}}
         @foreach ($cards as $card)
-        <div class="col-xl-4 col-md-6 mb-4">
-            <div class="card border-left-{{ $card['color'] }} shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <div class="text-xs font-weight-bold text-{{ $card['color'] }} text-uppercase mb-1">{{ $card['title'] }}</div>
-                            <div class="h6 mb-0 font-weight-bold text-gray-800">{{ $card['desc'] }}</div>
-                        </div>
-                        <i class="fas {{ $card['icon'] }} fa-2x text-gray-300"></i>
-                    </div>
-                    <div class="mt-3 text-end">
-                        <a href="{{ route($card['route']) }}" class="btn btn-sm btn-{{ $card['color'] }}">{{ $card['btn'] }}</a>
-                    </div>
+        <div class="bg-white border-l-4 border-{{ $card['color'] }}-500 shadow-md rounded-lg p-6 flex flex-col justify-between h-full">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <div class="text-sm font-bold text-{{ $card['color'] }}-600 uppercase mb-1">{{ $card['title'] }}</div>
+                    <div class="text-lg font-semibold text-gray-800">{{ $card['desc'] }}</div>
                 </div>
+                <i class="fas {{ $card['icon'] }} text-gray-300 text-3xl"></i>
+            </div>
+            <div class="text-right">
+                <a href="{{ route($card['route']) }}" class="inline-block px-4 py-2 bg-{{ $card['color'] }}-600 text-white text-sm font-semibold rounded-lg hover:bg-{{ $card['color'] }}-700 transition duration-150 ease-in-out">{{ $card['btn'] }}</a>
             </div>
         </div>
         @endforeach
@@ -92,7 +85,7 @@
 </div>
 
 {{-- Bagian Script Chart.js --}}
-@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         // Mengambil data chart dari PHP, menggunakan null coalescing operator untuk fallback ke array kosong
@@ -188,7 +181,4 @@
         }
     });
 </script>
-@endpush
-
-
 @endsection

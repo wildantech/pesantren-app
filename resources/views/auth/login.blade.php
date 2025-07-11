@@ -3,130 +3,128 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Pondok Pesantren Al-Hikmah</title>
+    <title>Masuk ke Akun Anda</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts - Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Inter (default) dan Amiri (untuk sentuhan Arab) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #0F172A; /* Dark Slate Blue */
-            color: #E2E8F0; /* Light Gray */
+            background-color: #008080; /* Latar belakang hijau toska gelap, sama dengan tombol */
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            padding: 20px;
+            margin: 0;
+            padding: 1rem;
         }
-        .login-card {
-            background-color: #1A202C; /* Darker gray for card background */
-            border: 1px solid #2D3748; /* Border for subtle depth */
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); /* Stronger shadow */
-            position: relative;
-            overflow: hidden;
+        .login-container {
+            background-color: #ffffff;
+            border-radius: 1.5rem; /* Sudut lebih membulat */
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 10px -2px rgba(0, 0, 0, 0.06);
+            padding: 3rem 2rem;
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
         }
-        .login-card::before {
-            content: '';
-            position: absolute;
-            top: -20%;
-            left: -20%;
-            width: 140%;
-            height: 140%;
-            background: radial-gradient(circle at center, rgba(67, 56, 202, 0.1) 0%, transparent 70%); /* Subtle radial gradient */
-            animation: rotate-gradient 20s linear infinite;
-            pointer-events: none;
-            z-index: 0;
+        .amiri-font {
+            font-family: 'Amiri', serif;
         }
+        /* Warna kustom sesuai gambar yang dilampirkan (hijau toska gelap) */
+        .bg-custom-teal { background-color: #008080; } /* Warna hijau toska gelap */
+        .text-custom-teal { color: #008080; }
+        .hover\:bg-custom-teal-darker:hover { background-color: #006666; } /* Hover state untuk hijau toska gelap */
 
-        @keyframes rotate-gradient {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+        input[type="email"],
+        input[type="password"],
+        input[type="text"] {
+            border-radius: 0.75rem; /* Input fields with rounded corners */
+            border: 1px solid #d1d5db; /* Light gray border */
+            padding: 0.75rem 1rem;
+            width: 100%;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #374151;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
         }
-
-        .input-field {
-            background-color: #2D3748; /* Input background */
-            border: 1px solid #4A5568; /* Input border */
-            color: #E2E8F0;
-            transition: all 0.3s ease;
-        }
-        .input-field:focus {
-            border-color: #6366F1; /* Indigo-500 on focus */
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="text"]:focus {
             outline: none;
+            border-color: #008080; /* Hijau toska gelap pada fokus */
+            box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.2); /* Soft hijau toska gelap shadow pada fokus */
         }
-        .btn-primary {
-            background-image: linear-gradient(to right, #6366F1, #8B5CF6); /* Indigo to Violet gradient */
-            transition: all 0.3s ease;
+        .btn-primary-custom {
+            background-color: #008080; /* Hijau toska gelap */
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 0.5rem; /* Lebih membulat */
+            padding: 0.75rem 1.5rem;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
-        .btn-primary:hover {
-            transform: translateY(-2px) scale(1.02);
-            box-shadow: 0 8px 15px rgba(99, 102, 241, 0.4);
-        }
-        .link-text {
-            color: #9CA3AF; /* Gray-400 */
-            transition: color 0.3s ease;
-        }
-        .link-text:hover {
-            color: #6366F1; /* Indigo-500 */
+        .btn-primary-custom:hover {
+            background-color: #006666; /* Hijau toska lebih gelap saat hover */
+            transform: translateY(-2px);
         }
     </style>
 </head>
 <body>
-    <div class="login-card w-full max-w-md p-8 rounded-2xl relative z-10">
-        <div class="text-center mb-8">
-            <h2 class="text-4xl font-extrabold text-white mb-2">Selamat Datang Kembali</h2>
-            <p class="text-gray-400 text-lg">Silakan masuk ke akun Anda</p>
+    <div class="login-container">
+        <div class="mb-6">
+            {{-- Placeholder Logo --}}
+            <img src="{{ asset('images/rapor/logokiri.png') }}" alt="Logo Pondok" class="mx-auto h-20 w-20 object-contain rounded-full mb-4">
+            <h1 class="text-3xl font-extrabold text-gray-900 mb-2 amiri-font">تسجيل الدخول</h1>
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Masuk ke Akun Anda</h2>
         </div>
 
         <form method="POST" action="{{ route('login') }}">
-            @csrf <!-- PENTING: Pastikan baris ini ada! -->
+            @csrf
 
-            <div class="mb-6">
-                <label for="email" class="block text-gray-300 text-sm font-semibold mb-2">Email Address</label>
-                <input id="email" type="email" class="input-field w-full px-4 py-3 rounded-lg focus:ring-indigo-500" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus placeholder="your@example.com">
+            <div class="mb-4 text-left">
+                <label for="email" class="block text-gray-700 text-sm font-semibold mb-2">Email:</label>
+                <input type="email" name="email" id="email" class="form-input" value="{{ old('email') }}" required autofocus>
                 @error('email')
-                    <span class="text-red-400 text-sm mt-2 block" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
+                    <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
-            <div class="mb-6">
-                <label for="password" class="block text-gray-300 text-sm font-semibold mb-2">Password</label>
-                <input id="password" type="password" class="input-field w-full px-4 py-3 rounded-lg focus:ring-indigo-500" name="password" required autocomplete="current-password" placeholder="••••••••">
+            <div class="mb-6 text-left">
+                <label for="password" class="block text-gray-700 text-sm font-semibold mb-2">Password:</label>
+                <input type="password" name="password" id="password" class="form-input" required autocomplete="current-password">
                 @error('password')
-                    <span class="text-red-400 text-sm mt-2 block" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
+                    <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
             <div class="flex items-center justify-between mb-6">
                 <div class="flex items-center">
-                    <input class="form-checkbox h-5 w-5 text-indigo-600 transition duration-150 ease-in-out bg-gray-700 border-gray-600 rounded" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-                    <label class="ml-2 block text-gray-400 text-sm" for="remember">
+                    <input type="checkbox" name="remember" id="remember" class="h-4 w-4 text-custom-teal focus:ring-custom-teal border-gray-300 rounded">
+                    <label for="remember" class="ml-2 block text-sm text-gray-900">
                         Ingat Saya
                     </label>
                 </div>
-
-                @if (Route::has('password.request'))
-                    <a class="link-text text-sm font-medium" href="{{ route('password.request') }}">
-                        Lupa Password?
-                    </a>
-                @endif
+                {{-- Anda bisa menambahkan link "Lupa Password?" di sini jika ada --}}
+                {{-- <a href="{{ route('password.request') }}" class="text-custom-teal hover:text-custom-teal-darker">
+                    Lupa Password?
+                </a> --}}
             </div>
 
-            <div class="mb-6">
-                <button type="submit" class="btn-primary w-full text-white font-bold py-3 px-4 rounded-lg shadow-lg hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:ring-opacity-50">
-                    Login
+            <div>
+                <button type="submit" class="w-full btn-primary-custom">
+                    Masuk
                 </button>
             </div>
         </form>
 
-        <div class="text-center text-gray-400 text-sm">
-            Belum punya akun? <a href="{{ route('register.wali') }}" class="link-text font-medium">Daftar sebagai Wali</a>
-        </div>
+        <p class="mt-6 text-gray-600 text-sm">
+            Belum punya akun? <a href="{{ route('register') }}" class="text-custom-teal hover:text-custom-teal-darker font-semibold">Daftar Sekarang</a>
+        </p>
     </div>
 </body>
 </html>

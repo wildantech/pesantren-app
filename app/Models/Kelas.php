@@ -44,6 +44,10 @@ class Kelas extends Model
     return $this->hasMany(Santri::class);
 }
 
+public function santri()
+{
+    return $this->hasMany(Santri::class);
+}
     /**
      * Get the ustadz (mustahiq) that owns the Kelas.
      * Relasi satu-ke-satu (inverse) dengan model Ustadz.

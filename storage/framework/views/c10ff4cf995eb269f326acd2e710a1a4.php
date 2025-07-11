@@ -3,222 +3,284 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pondok Pesantren - Beranda</title>
+    <title>Selamat Datang di Pondok Pesantren Fathul Huda</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts - Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Inter (default) dan Amiri (untuk sentuhan Arab) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #0F172A; /* Dark Slate Blue */
-            color: #E2E8F0; /* Light Gray */
+            background-color: #ffffff; /* Latar belakang putih */
+            margin: 0;
+            padding: 0;
+        }
+        .amiri-font {
+            font-family: 'Amiri', serif;
+        }
+        /* Warna kustom sesuai gambar yang dilampirkan (hijau toska gelap) */
+        .bg-custom-teal { background-color: #008080; } /* Warna hijau toska gelap */
+        .text-custom-teal { color: #008080; }
+        .hover\:bg-custom-teal-darker:hover { background-color: #006666; } /* Hover state untuk hijau toska gelap */
+
+        .header-main {
+            padding: 1rem 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
         }
         .hero-section {
-            background-image: linear-gradient(to bottom right, rgba(29, 78, 216, 0.7), rgba(17, 24, 39, 0.9)), url('https://placehold.co/1920x1080/1E3A8A/FFFFFF?text=Pondok+Pesantren+FATHUL HUDA'); /* Dark blue gradient overlay on placeholder */
+            background-image: url('https://placehold.co/1920x600/008080/ffffff?text=Pondok+Fathul+Huda+Building'); /* Gambar latar belakang hero dengan warna baru */
             background-size: cover;
             background-position: center;
-            color: white;
+            height: 500px; /* Tinggi hero section */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
             position: relative;
-            overflow: hidden;
         }
-        .hero-section::before {
-            content: '';
+        .hero-overlay {
+            background-color: rgba(0,0,0,0.4); /* Overlay gelap untuk teks */
             position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.05) 0%, transparent 70%);
-            animation: pulse-light 15s infinite alternate;
-            pointer-events: none;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 2rem;
+            text-align: center;
         }
-
-        @keyframes pulse-light {
-            0% { transform: scale(1); opacity: 0.05; }
-            100% { transform: scale(1.2); opacity: 0.1; }
+        .content-section {
+            background-color: #ffffff;
+            padding: 3rem 0; /* Padding vertikal untuk section */
+            max-width: 1200px; /* Lebar konten lebih besar */
+            width: 100%;
+            margin: 2rem auto; /* Margin atas dan bawah untuk memisahkan dari hero */
         }
-
-        /* Custom scrollbar for a cleaner look */
-        ::-webkit-scrollbar {
-            width: 8px;
+        .section-heading {
+            color: #1a202c;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-align: left; /* Heading rata kiri */
+            padding-left: 1rem; /* Padding kiri untuk teks */
         }
-        ::-webkit-scrollbar-track {
-            background: #1A202C;
-            border-radius: 10px;
+        .section-subheading {
+            color: #4a5568;
+            font-size: 1.125rem; /* text-lg */
+            margin-bottom: 2rem;
+            text-align: left;
+            padding-left: 1rem;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #4F46E5; /* Indigo-600 */
-            border-radius: 10px;
+        .news-item {
+            background-color: #ffffff; /* Latar belakang putih */
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            overflow: hidden; /* Pastikan gambar tidak keluar dari sudut membulat */
+            transition: transform 0.2s ease-in-out;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #6366F1; /* Indigo-500 */
+        .news-item:hover {
+            transform: translateY(-5px);
         }
-
-        /* Keyframe animations for fade-in effect */
-        @keyframes fadeInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .news-item img {
+            width: 100%;
+            height: 200px; /* Tinggi gambar berita */
+            object-fit: cover;
         }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .news-content {
+            padding: 1.5rem;
         }
-
-        .animate-fade-in-down {
-            animation: fadeInDown 0.8s ease-out forwards;
+        .btn-primary-custom {
+            background-color: #008080; /* Hijau toska gelap */
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
-
-        .animate-fade-in-up {
-            animation: fadeInUp 0.8s ease-out forwards;
+        .btn-primary-custom:hover {
+            background-color: #006666; /* Hijau toska lebih gelap saat hover */
+            transform: translateY(-2px);
         }
-
-        .delay-100 { animation-delay: 0.1s; }
-        .delay-200 { animation-delay: 0.2s; }
-        .delay-300 { animation-delay: 0.3s; }
-        .delay-400 { animation-delay: 0.4s; }
-        .delay-500 { animation-delay: 0.5s; }
-        .delay-600 { animation-delay: 0.6s; }
+        .btn-secondary-custom {
+            background-color: #4c51bf; /* Ungu gelap (tetap sebagai pembeda) */
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-secondary-custom:hover {
+            background-color: #434190; /* Ungu lebih gelap saat hover */
+            transform: translateY(-2px);
+        }
     </style>
 </head>
-<body class="antialiased">
-    <!-- Navbar -->
-    <nav class="bg-gray-900 bg-opacity-80 backdrop-blur-sm p-4 shadow-xl rounded-b-2xl fixed w-full z-50 top-0">
-        <div class="container mx-auto flex justify-between items-center">
-            <a href="/" class="text-white text-3xl font-extrabold tracking-wide rounded-lg p-2 transition-colors hover:text-blue-400">FATHUL HUDA</a>
-            <div class="space-x-4">
-                <a href="<?php echo e(route('login')); ?>" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-blue-500/50">Login</a>
-                <!-- Perubahan di sini: Mengarahkan ke register-wali -->
-                <a href="<?php echo e(route('register.wali')); ?>" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold py-2 px-6 rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-purple-500/50">Register Wali</a>
+<body>
+    
+    <header class="header-main bg-custom-teal"> 
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <img src="<?php echo e(asset('images/rapor/logokiri.png')); ?>" alt="Logo Pondok" class="h-10 w-10 object-contain rounded-full mr-3">
+                <a href="/" class="text-white text-2xl font-bold">PONDOK FATHUL HUDA</a>
             </div>
-        </div>
-    </nav>
-
-    <!-- Hero Section -->
-    <header class="hero-section text-center py-24 md:py-36 lg:py-56 rounded-b-3xl shadow-2xl mx-4 mt-20">
-        <div class="container mx-auto px-4 relative z-10">
-            <h1 class="text-4xl md:text-6xl lg:text-7xl font-black mb-6 leading-tight tracking-tight animate-fade-in-up">Membentuk Insan Unggul, Berakhlak Qur'ani</h1>
-            <p class="text-lg md:text-xl lg:text-2xl mb-10 max-w-4xl mx-auto text-gray-200 animate-fade-in-up delay-200">Menyatukan tradisi dan inovasi untuk melahirkan generasi pemimpin masa depan yang berlandaskan iman dan ilmu.</p>
-            <a href="#tentang-kami" class="inline-block bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-gray-900 font-bold py-4 px-10 rounded-full shadow-xl transition-all duration-300 transform hover:scale-105 hover:shadow-yellow-500/50 text-xl animate-fade-in-up delay-400">Jelajahi Sekarang</a>
+            <nav class="hidden md:block">
+                <ul class="flex space-x-6">
+                    <li><a href="#" class="text-white hover:text-gray-200 transition font-semibold">Beranda</a></li>
+                    <li><a href="#" class="text-white hover:text-gray-200 transition font-semibold">Tentang Kami</a></li>
+                    <li><a href="#" class="text-white hover:text-gray-200 transition font-semibold">Program</a></li>
+                    <li><a href="#" class="text-white hover:text-gray-200 transition font-semibold">Fasilitas</a></li>
+                    <li><a href="#" class="text-white hover:text-gray-200 transition font-semibold">Berita & Kegiatan</a></li>
+                    <li><a href="#" class="text-white hover:text-gray-200 transition font-semibold">Kontak</a></li>
+                </ul>
+            </nav>
+            <div class="flex items-center space-x-4">
+                <button class="text-white text-lg md:hidden"><i class="fas fa-bars"></i></button> 
+                <a href="#" class="text-white text-lg hidden md:block"><i class="fas fa-search"></i></a>
+                
+                <a href="<?php echo e(route('login')); ?>" class="bg-white text-custom-teal px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition duration-300 ease-in-out">
+                    Masuk
+                </a>
+                <a href="<?php echo e(route('register.wali')); ?>" class="bg-white text-custom-teal px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition duration-300 ease-in-out">
+                    Daftar Wali
+                </a>
+            </div>
         </div>
     </header>
 
-    <main class="container mx-auto px-4 py-16">
-        <!-- Tentang Kami Section -->
-        <section id="tentang-kami" class="bg-gray-800 p-8 md:p-12 rounded-2xl shadow-2xl mb-16">
-            <h2 class="text-3xl md:text-4xl font-bold text-blue-400 mb-8 text-center">Tentang Kami</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                <div class="order-2 md:order-1">
-                    <p class="text-gray-300 leading-relaxed text-lg mb-6">Pondok Pesantren FATHUL HUDA   berdiri di atas fondasi nilai-nilai Islam yang kokoh, bertekad mencetak individu yang tidak hanya cakap secara akademis, tetapi juga memiliki integritas moral dan spiritual yang tinggi. Kami percaya bahwa pendidikan adalah kunci untuk membangun peradaban.</p>
-                    <p class="text-gray-300 leading-relaxed text-lg">Melalui pendekatan holistik, kami mengintegrasikan kurikulum agama dan umum, memastikan setiap santri mendapatkan bekal yang komprehensif untuk menghadapi dinamika kehidupan modern tanpa kehilangan jati diri keislaman.</p>
-                </div>
-                <div class="flex justify-center order-1 md:order-2">
-                    <img src="https://placehold.co/500x350/2C3E50/E0E0E0?text=Visi+Misi+Pondok" alt="Visi Misi Pondok" class="rounded-xl shadow-lg w-full max-w-lg transform hover:scale-102 transition-transform duration-300">
-                </div>
-            </div>
-        </section>
-
-        <!-- Program Unggulan Section -->
-        <section id="program-unggulan" class="bg-gray-800 p-8 md:p-12 rounded-2xl shadow-2xl mb-16">
-            <h2 class="text-3xl md:text-4xl font-bold text-blue-400 mb-8 text-center">Program Unggulan</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div class="bg-gray-900 p-8 rounded-xl shadow-lg text-center border border-gray-700 hover:border-blue-500 transition-all duration-300 transform hover:-translate-y-2">
-                    <div class="text-5xl text-blue-500 mb-4">📖</div>
-                    <h3 class="text-2xl font-semibold text-white mb-3">Tahfidz Intensif</h3>
-                    <p class="text-gray-400">Program hafalan Al-Qur'an dengan bimbingan khusus dan target capaian yang terukur.</p>
-                </div>
-                <div class="bg-gray-900 p-8 rounded-xl shadow-lg text-center border border-gray-700 hover:border-green-500 transition-all duration-300 transform hover:-translate-y-2">
-                    <div class="text-5xl text-green-500 mb-4">💡</div>
-                    <h3 class="text-2xl font-semibold text-white mb-3">Kajian Kitab Kontemporer</h3>
-                    <p class="text-gray-400">Mengkaji literatur Islam klasik dan modern untuk pemahaman yang mendalam.</p>
-                </div>
-                <div class="bg-gray-900 p-8 rounded-xl shadow-lg text-center border border-gray-700 hover:border-purple-500 transition-all duration-300 transform hover:-translate-y-2">
-                    <div class="text-5xl text-purple-500 mb-4">🌐</div>
-                    <h3 class="text-2xl font-semibold text-white mb-3">Pengembangan Digital</h3>
-                    <p class="text-gray-400">Membekali santri dengan keterampilan teknologi dan literasi digital.</p>
-                </div>
-                <div class="bg-gray-900 p-8 rounded-xl shadow-lg text-center border border-gray-700 hover:border-yellow-500 transition-all duration-300 transform hover:-translate-y-2">
-                    <div class="text-5xl text-yellow-500 mb-4">🗣️</div>
-                    <h3 class="text-2xl font-semibold text-white mb-3">Bahasa Asing Aktif</h3>
-                    <p class="text-gray-400">Pembelajaran intensif Bahasa Arab dan Inggris untuk komunikasi global.</p>
-                </div>
-                <div class="bg-gray-900 p-8 rounded-xl shadow-lg text-center border border-gray-700 hover:border-red-500 transition-all duration-300 transform hover:-translate-y-2">
-                    <div class="text-5xl text-red-500 mb-4">🌱</div>
-                    <h3 class="text-2xl font-semibold text-white mb-3">Enterpreneurship</h3>
-                    <p class="text-gray-400">Membekali santri dengan jiwa kewirausahaan dan keterampilan praktis.</p>
-                </div>
-                <div class="bg-gray-900 p-8 rounded-xl shadow-lg text-center border border-gray-700 hover:border-teal-500 transition-all duration-300 transform hover:-translate-y-2">
-                    <div class="text-5xl text-teal-500 mb-4">🧘</div>
-                    <h3 class="text-2xl font-semibold text-white mb-3">Pembinaan Karakter</h3>
-                    <p class="text-gray-400">Fokus pada pembentukan akhlak mulia dan kepribadian Islami yang kuat.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Fasilitas Section -->
-        <section id="fasilitas" class="bg-gray-800 p-8 md:p-12 rounded-2xl shadow-2xl mb-16">
-            <h2 class="text-3xl md:text-4xl font-bold text-blue-400 mb-8 text-center">Fasilitas Modern</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div class="p-6 bg-gray-900 rounded-xl shadow-md border border-gray-700 hover:border-indigo-500 transition-all duration-300">
-                    <img src="https://placehold.co/400x250/334155/CBD5E1?text=Masjid+Modern" alt="Masjid Modern" class="rounded-lg mb-4 w-full h-48 object-cover shadow-inner">
-                    <h3 class="text-xl font-semibold text-white mb-2">Masjid Berteknologi</h3>
-                    <p class="text-gray-400 text-sm">Masjid dengan fasilitas audio-visual modern untuk kajian dan ibadah.</p>
-                </div>
-                <div class="p-6 bg-gray-900 rounded-xl shadow-md border border-gray-700 hover:border-indigo-500 transition-all duration-300">
-                    <img src="https://placehold.co/400x250/334155/CBD5E1?text=Asrama+Nyaman" alt="Asrama Nyaman" class="rounded-lg mb-4 w-full h-48 object-cover shadow-inner">
-                    <h3 class="text-xl font-semibold text-white mb-2">Asrama Berkonsep Smart Living</h3>
-                    <p class="text-gray-400 text-sm">Asrama yang nyaman dengan akses internet dan lingkungan yang kondusif.</p>
-                </div>
-                <div class="p-6 bg-gray-900 rounded-xl shadow-md border border-gray-700 hover:border-indigo-500 transition-all duration-300">
-                    <img src="https://placehold.co/400x250/334155/CBD5E1?text=Perpustakaan+Digital" alt="Perpustakaan Digital" class="rounded-lg mb-4 w-full h-48 object-cover shadow-inner">
-                    <h3 class="text-xl font-semibold text-white mb-2">Perpustakaan Digital & Fisik</h3>
-                    <p class="text-gray-400 text-sm">Koleksi buku lengkap dan akses ke sumber daya digital global.</p>
-                </div>
-                <div class="p-6 bg-gray-900 rounded-xl shadow-md border border-gray-700 hover:border-indigo-500 transition-all duration-300">
-                    <img src="https://placehold.co/400x250/334155/CBD5E1?text=Lab+Komputer" alt="Laboratorium Komputer" class="rounded-lg mb-4 w-full h-48 object-cover shadow-inner">
-                    <h3 class="text-xl font-semibold text-white mb-2">Laboratorium Komputer Modern</h3>
-                    <p class="text-gray-400 text-sm">Fasilitas lengkap untuk pembelajaran coding dan desain grafis.</p>
-                </div>
-                <div class="p-6 bg-gray-900 rounded-xl shadow-md border border-gray-700 hover:border-indigo-500 transition-all duration-300">
-                    <img src="https://placehold.co/400x250/334155/CBD5E1?text=Sport+Center" alt="Sport Center" class="rounded-lg mb-4 w-full h-48 object-cover shadow-inner">
-                    <h3 class="text-xl font-semibold text-white mb-2">Sport Center & Rekreasi</h3>
-                    <p class="text-gray-400 text-sm">Area olahraga indoor/outdoor dan ruang rekreasi santri.</p>
-                </div>
-                <div class="p-6 bg-gray-900 rounded-xl shadow-md border border-gray-700 hover:border-indigo-500 transition-all duration-300">
-                    <img src="https://placehold.co/400x250/334155/CBD5E1?text=Klinik+Kesehatan" alt="Klinik Kesehatan" class="rounded-lg mb-4 w-full h-48 object-cover shadow-inner">
-                    <h3 class="text-xl font-semibold text-white mb-2">Klinik Kesehatan Terpadu</h3>
-                    <p class="text-gray-400 text-sm">Layanan kesehatan dasar dengan tenaga medis profesional.</p>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-gray-900 text-gray-400 py-10 rounded-t-3xl mx-4 mb-4 shadow-inner">
-        <div class="container mx-auto text-center px-4">
-            <p class="text-lg font-semibold mb-2">Pondok Pesantren FATHUL HUDA</p>
-            <p>&copy; <?php echo e(date('Y')); ?> Hak Cipta Dilindungi Undang-Undang.</p>
-            <p class="text-sm mt-2">Jl. Inovasi No. 456, Cyber City, Digital Land, Indonesia</p>
-            <div class="flex justify-center space-x-6 mt-4">
-                <a href="#" class="text-gray-400 hover:text-blue-400 transition-colors">Facebook</a>
-                <a href="#" class="text-gray-400 hover:text-blue-400 transition-colors">Instagram</a>
-                <a href="#" class="text-gray-400 hover:text-blue-400 transition-colors">YouTube</a>
+    
+    <section class="hero-section">
+        <div class="hero-overlay">
+            <h1 class="text-5xl md:text-6xl font-extrabold mb-4 amiri-font">بوابة العلم والإيمان</h1>
+            <p class="text-xl md:text-2xl font-semibold mb-6">Pondok Pesantren Fathul Huda: Membangun Generasi Unggul Berakhlak Mulia</p>
+            <div class="flex flex-col md:flex-row items-center justify-center space-y-6 md:space-y-0 md:space-x-12 mt-8">
+                <img src="https://placehold.co/200x250/cccccc/000000?text=Tokoh+Pondok" alt="Tokoh Pondok" class="rounded-lg shadow-lg h-64 w-auto object-cover">
+                <p class="text-lg leading-relaxed max-w-xl text-left">
+                    "Pondok Pesantren Fathul Huda adalah lembaga pendidikan Islam terpadu yang berlokasi di Balikpapan, Kalimantan Timur. Kami berkomitmen untuk mencetak generasi muslim yang berakhlak mulia, berilmu amaliah, dan mandiri, siap menghadapi tantangan global dengan bekal keimanan yang kokoh."
+                </p>
             </div>
         </div>
-    </footer>
+    </section>
+
+    
+    <div class="content-section mx-auto px-4">
+        
+        <div class="mb-16">
+            <h3 class="text-3xl section-heading amiri-font">عن المعهد</h3>
+            <p class="text-gray-700 leading-relaxed text-lg mb-4">
+                Pondok Pesantren Fathul Huda adalah lembaga pendidikan Islam terpadu yang berlokasi di Balikpapan, Kalimantan Timur. Kami berkomitmen untuk mencetak generasi muslim yang berakhlak mulia, berilmu amaliah, dan mandiri, siap menghadapi tantangan global dengan bekal keimanan yang kokoh.
+            </p>
+            <p class="text-gray-700 leading-relaxed text-lg">
+                Dengan kurikulum yang komprehensif, mulai dari studi Al-Qur'an dan Hadits, Fiqih, Bahasa Arab, hingga ilmu pengetahuan umum, kami berupaya mengembangkan potensi santri secara holistik. Lingkungan pondok yang kondusif mendukung proses belajar mengajar yang efektif dan pembentukan karakter Islami.
+            </p>
+        </div>
+
+        
+        <div class="mb-16">
+            <h3 class="text-3xl section-heading amiri-font">رؤيتنا ورسالتنا</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+                <div class="bg-white p-6 rounded-lg">
+                    <h4 class="text-2xl font-bold text-gray-800 mb-3 amiri-font">الرؤية (Visi)</h4>
+                    <p class="text-gray-700 leading-relaxed">
+                        Menjadi pusat pendidikan Islam terkemuka yang melahirkan ulama, pemimpin, dan cendekiawan muslim yang berintegritas, berdaya saing global, dan berkontribusi positif bagi masyarakat.
+                    </p>
+                </div>
+                <div class="bg-white p-6 rounded-lg">
+                    <h4 class="text-2xl font-bold text-gray-800 mb-3 amiri-font">الرسالة (Misi)</h4>
+                    <ul class="list-disc list-inside text-gray-700 leading-relaxed space-y-2">
+                        <li>Menyelenggarakan pendidikan agama dan umum yang berkualitas tinggi.</li>
+                        <li>Mengembangkan potensi intelektual, spiritual, dan keterampilan santri.</li>
+                        <li>Menanamkan nilai-nilai Islam Ahlusunnah wal Jama'ah dalam setiap aspek kehidupan.</li>
+                        <li>Menciptakan lingkungan belajar yang kondusif, aman, dan inspiratif.</li>
+                        <li>Membekali santri dengan kemandirian dan jiwa kepemimpinan.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="mb-16">
+            <h3 class="text-3xl section-heading amiri-font">أحدث الأنشطة والأخبار</h3>
+            <p class="section-subheading">Ikuti perkembangan terbaru dan kegiatan seru di Pondok Fathul Huda.</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                
+                <div class="news-item">
+                    <img src="https://placehold.co/400x250/008080/ffffff?text=Kegiatan+1" alt="Kegiatan Pondok 1">
+                    <div class="news-content">
+                        <h4 class="text-xl font-bold text-gray-800 mb-2">Peringatan Maulid Nabi Muhammad SAW</h4>
+                        <p class="text-gray-600 text-sm mb-3">20 Rabiul Awal 1446 H</p>
+                        <p class="text-gray-700 text-base leading-relaxed mb-4">
+                            Acara peringatan Maulid Nabi berlangsung meriah dengan tausiyah, sholawat, dan santunan anak yatim.
+                        </p>
+                        <a href="#" class="text-custom-teal hover:bg-custom-teal-darker transition text-sm font-semibold inline-block">Baca Selengkapnya &rarr;</a>
+                    </div>
+                </div>
+                
+                <div class="news-item">
+                    <img src="https://placehold.co/400x250/006666/ffffff?text=Kegiatan+2" alt="Kegiatan Pondok 2">
+                    <div class="news-content">
+                        <h4 class="text-xl font-bold text-gray-800 mb-2">Lomba Tahfidz Antar Santri</h4>
+                        <p class="text-gray-600 text-sm mb-3">15 Muharram 1446 H</p>
+                        <p class="text-gray-700 text-base leading-relaxed mb-4">
+                            Kompetisi hafalan Al-Qur'an tahunan berjalan sukses, menunjukkan semangat santri dalam menghafal.
+                        </p>
+                        <a href="#" class="text-custom-teal hover:bg-custom-teal-darker transition text-sm font-semibold inline-block">Baca Selengkapnya &rarr;</a>
+                    </div>
+                </div>
+                
+                <div class="news-item">
+                    <img src="https://placehold.co/400x250/008080/ffffff?text=Berita+Pondok" alt="Berita Pondok 1">
+                    <div class="news-content">
+                        <h4 class="text-xl font-bold text-gray-800 mb-2">Pembangunan Gedung Baru Asrama Putri</h4>
+                        <p class="text-gray-600 text-sm mb-3">01 Safar 1446 H</p>
+                        <p class="text-gray-700 text-base leading-relaxed mb-4">
+                            Progress pembangunan asrama putri mencapai 70%, diharapkan selesai akhir tahun ini.
+                        </p>
+                        <a href="#" class="text-custom-teal hover:bg-custom-teal-darker transition text-sm font-semibold inline-block">Baca Selengkapnya &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="mb-16">
+            <h3 class="text-3xl section-heading amiri-font">اتصل بنا</h3>
+            <p class="section-subheading">Kami siap membantu Anda. Jangan ragu untuk menghubungi kami.</p>
+            <div class="text-gray-700 leading-relaxed mt-8 text-lg">
+                <p class="mb-2 flex items-center"><i class="fas fa-map-marker-alt mr-3 text-custom-teal"></i> <strong>Alamat:</strong> Jl. Contoh No. 123, Desa Damai, Kota Balikpapan, Kalimantan Timur</p>
+                <p class="mb-2 flex items-center"><i class="fas fa-envelope mr-3 text-custom-teal"></i> <strong>Email:</strong> info@fathulhuda.ponpes.id</p>
+                <p class="mb-2 flex items-center"><i class="fas fa-phone mr-3 text-custom-teal"></i> <strong>Telepon:</strong> (021) 12345678</p>
+                <p class="mt-4">
+                    Untuk informasi lebih lanjut atau pendaftaran, silakan hubungi kami melalui kontak di atas.
+                </p>
+            </div>
+        </div>
+
+        
+        <div class="space-y-4 pt-8 border-t border-gray-200">
+            <a href="<?php echo e(route('login')); ?>" class="block w-full btn-primary-custom">
+                Masuk ke Sistem
+            </a>
+            <a href="<?php echo e(route('register')); ?>" class="block w-full btn-secondary-custom">
+                Daftar Akun Baru
+            </a>
+        </div>
+    </div>
 </body>
 </html>
 <?php /**PATH C:\laragon\www\pesantren-app\resources\views/welcome.blade.php ENDPATH**/ ?>

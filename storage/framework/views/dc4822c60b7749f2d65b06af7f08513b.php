@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <meta charset="UTF-8">
@@ -340,6 +341,7 @@
 
     
     <?php echo $__env->yieldPushContent('scripts'); ?> 
+
 
 </body>
 </html>

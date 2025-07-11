@@ -1,29 +1,56 @@
-@extends('layouts.app')
+@extends('layouts.tailwind') {{-- Pastikan Anda menggunakan layout yang sesuai dengan Tailwind --}}
 
 @php
-    function warnaKartu($namaMapel) {
-        $warnaList = ['primary', 'success', 'info', 'warning', 'danger', 'secondary', 'dark'];
+    // Fungsi helper untuk mendapatkan kelas warna Tailwind berdasarkan nama mapel
+    function getTailwindColorClass($namaMapel) {
+        $colorMap = [
+            'primary' => 'indigo',
+            'success' => 'green',
+            'info'    => 'blue',
+            'warning' => 'yellow',
+            'danger'  => 'red',
+            'secondary' => 'gray',
+            'dark'    => 'gray-800', // Or a darker shade
+        ];
+        $warnaList = array_values($colorMap); // Get only the Tailwind color names
         $index = crc32(strtolower($namaMapel)) % count($warnaList);
         return $warnaList[$index];
+    }
+
+    // Fungsi untuk mendapatkan kelas warna status
+    function getStatusColorClass($status) {
+        switch ($status) {
+            case 'Disetujui': return 'bg-green-100 text-green-800';
+            case 'Ditolak': return 'bg-red-100 text-red-800';
+            case 'Pending': return 'bg-yellow-100 text-yellow-800';
+            default: return 'bg-gray-100 text-gray-800';
+        }
     }
 @endphp
 
 @section('title', 'Pengajuan & Riwayat Perizinan')
 
 @section('content')
-<div class="container-fluid">
-    <h1 class="h3 mb-4 text-gray-800">Pengajuan dan Riwayat Perizinan Saya</h1>
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">Pengajuan dan Riwayat Perizinan Saya</h1>
 
     {{-- Flash Messages --}}
     @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <strong class="font-bold">Sukses!</strong>
+            <span class="block sm:inline">{{ session('success') }}</span>
+        </div>
     @endif
     @if (session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <strong class="font-bold">Gagal!</strong>
+            <span class="block sm:inline">{{ session('error') }}</span>
+        </div>
     @endif
     @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <strong class="font-bold">Terjadi kesalahan!</strong>
+            <ul class="mt-2 list-disc list-inside">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -32,67 +59,72 @@
     @endif
 
     {{-- Form Pengajuan Izin Per Mapel --}}
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Ajukan Perizinan Per Mapel</h6>
+    <div class="bg-white shadow-md rounded-lg mb-6">
+        <div class="bg-gray-200 py-3 px-4 rounded-t-lg">
+            <h6 class="font-bold text-indigo-700">Ajukan Perizinan Per Mapel</h6>
         </div>
-        <div class="card-body">
+        <div class="p-4">
             @if ($santri)
-                <form method="GET" action="{{ route('santri.perizinan') }}" class="mb-4">
-                    <div class="form-row">
-                        <div class="col">
-                            <label>Tanggal Mulai</label>
-                            <input type="date" name="tanggal_mulai_izin" class="form-control" value="{{ request('tanggal_mulai_izin') }}" required>
+                <form method="GET" action="{{ route('santri.perizinan') }}" class="mb-6">
+                    <div class="flex flex-col md:flex-row md:space-x-4 space-y-4 md:space-y-0 items-end">
+                        <div class="w-full md:w-1/3">
+                            <label for="tanggal_mulai_izin" class="block text-gray-700 text-sm font-bold mb-2">Tanggal Mulai</label>
+                            <input type="date" name="tanggal_mulai_izin" id="tanggal_mulai_izin" class="shadow appearance-none border rounded-lg w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 @error('tanggal_mulai_izin') border-red-500 @enderror" value="{{ request('tanggal_mulai_izin') }}" required>
+                            @error('tanggal_mulai_izin') <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p> @enderror
                         </div>
-                        <div class="col">
-                            <label>Tanggal Selesai</label>
-                            <input type="date" name="tanggal_selesai_izin" class="form-control" value="{{ request('tanggal_selesai_izin') }}" required>
+                        <div class="w-full md:w-1/3">
+                            <label for="tanggal_selesai_izin" class="block text-gray-700 text-sm font-bold mb-2">Tanggal Selesai</label>
+                            <input type="date" name="tanggal_selesai_izin" id="tanggal_selesai_izin" class="shadow appearance-none border rounded-lg w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 @error('tanggal_selesai_izin') border-red-500 @enderror" value="{{ request('tanggal_selesai_izin') }}" required>
+                            @error('tanggal_selesai_izin') <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p> @enderror
                         </div>
-                        <div class="col d-flex align-items-end">
-                            <button type="submit" class="btn btn-primary w-100">Tampilkan Jadwal</button>
+                        <div class="w-full md:w-1/3">
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg focus:outline-none focus:shadow-outline transition duration-150 ease-in-out">Tampilkan Jadwal</button>
                         </div>
                     </div>
                 </form>
 
                 @if ($jadwalDalamRentang->isNotEmpty())
-                <form method="POST" action="{{ route('santri.perizinan.storeMapel') }}">
+                <form method="POST" action="{{ route('santri.perizinan.storeMapel') }}"> {{-- Sesuaikan rute store Anda --}}
                     @csrf
                     <input type="hidden" name="tanggal_mulai_izin" value="{{ request('tanggal_mulai_izin') }}">
                     <input type="hidden" name="tanggal_selesai_izin" value="{{ request('tanggal_selesai_izin') }}">
 
-                    <div class="form-group">
-                        <label>Alasan Izin:</label>
-                        <textarea name="alasan_izin" class="form-control" rows="3" required>{{ old('alasan_izin') }}</textarea>
-                        @error('alasan_izin') <div class="text-danger">{{ $message }}</div> @enderror
+                    <div class="mb-4">
+                        <label for="alasan_izin" class="block text-gray-700 text-sm font-bold mb-2">Alasan Izin:</label>
+                        <textarea name="alasan_izin" id="alasan_izin" class="shadow appearance-none border rounded-lg w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 @error('alasan_izin') border-red-500 @enderror" rows="3" required>{{ old('alasan_izin') }}</textarea>
+                        @error('alasan_izin') <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p> @enderror
                     </div>
 
-                    @foreach ($jadwalDalamRentang as $tanggal => $list)
-                        <div class="mb-4">
-                            <h5 class="font-weight-bold">
-                                {{ \Carbon\Carbon::parse($tanggal)->translatedFormat('l, d M Y') }}
+                    {{-- Mengelompokkan jadwal berdasarkan tanggal untuk tampilan yang lebih rapi --}}
+                    @php
+                        // Pastikan $jadwalDalamRentang sudah di-group di controller atau lakukan di sini
+                        // Jika $jadwalDalamRentang sudah berupa Collection of Collections (grouped by tanggal)
+                        // maka loop pertama adalah $tanggal => $list
+                        // Jika $jadwalDalamRentang masih flat, Anda perlu group by di sini:
+                        $groupedJadwal = $jadwalDalamRentang->groupBy('tanggal');
+                    @endphp
+
+                    @foreach ($groupedJadwal as $tanggal => $list)
+                        <div class="mb-6">
+                            <h5 class="text-xl font-bold text-gray-700 mb-3">
+                                {{ \Carbon\Carbon::parse($tanggal)->translatedFormat('l, d F Y') }}
                             </h5>
-                            <div class="row">
-                                @foreach ($list as $jadwal)
-                                    @php $warna = warnaKartu($jadwal->mataPelajaran->nama_mapel); @endphp
-                                    <div class="col-md-6">
-                                        <div class="card bg-{{ $warna }} text-white shadow-sm h-100 mb-3">
-                                            <div class="card-body">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="custom-control custom-checkbox mr-3">
-                                                        <input type="checkbox" name="jadwal_ids[]" value="{{ $jadwal->id }}" class="custom-control-input" id="jadwal_{{ $jadwal->id }}">
-                                                        <label class="custom-control-label" for="jadwal_{{ $jadwal->id }}"></label>
-                                                    </div>
-                                                    <div>
-                                                        <h6 class="font-weight-bold mb-1">
-                                                            {{ $jadwal->mataPelajaran->nama_mapel }}
-                                                        </h6>
-                                                        <p class="mb-0">
-                                                            <span class="badge badge-light">Jam ke-{{ $jadwal->jam_ke }}</span><br>
-                                                            <small>Pengampu: {{ $jadwal->ustadz->nama_lengkap ?? '-' }}</small>
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                @foreach ($list as $item) {{-- Ganti $jadwal menjadi $item --}}
+                                    @php
+                                        // Baris 105 yang diperbaiki: Akses sebagai array key
+                                        $color = getTailwindColorClass($item['mapel']);
+                                    @endphp
+                                    <div class="bg-{{ $color }}-600 text-white shadow-md rounded-lg p-4 flex items-center space-x-3">
+                                        <input type="checkbox" name="jadwal_ids[]" value="{{ $item['jadwal_id'] }}" id="jadwal_{{ $item['full_id'] }}" class="form-checkbox h-5 w-5 text-{{ $color }}-200 rounded focus:ring-{{ $color }}-500 border-gray-300">
+                                        <div>
+                                            <label for="jadwal_{{ $item['full_id'] }}" class="block text-lg font-semibold cursor-pointer">
+                                                {{ $item['mapel'] }} {{-- Akses sebagai array key --}}
+                                            </label>
+                                            <p class="text-sm text-{{ $color }}-100">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-{{ $color }}-500 text-white">Jam ke-{{ $item['jam_ke'] }}</span><br>
+                                                <small>Pengampu: {{ $item['ustadz'] }}</small> {{-- Akses sebagai array key --}}
+                                            </p>
                                         </div>
                                     </div>
                                 @endforeach
@@ -100,47 +132,62 @@
                         </div>
                     @endforeach
 
-                    <button type="submit" class="btn btn-success mt-3">Ajukan Izin Mapel</button>
+                    <div class="flex justify-end mt-6">
+                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg focus:outline-none focus:shadow-outline transition duration-300 ease-in-out transform hover:scale-105">Ajukan Izin Mapel</button>
+                    </div>
                 </form>
                 @elseif(request()->filled(['tanggal_mulai_izin', 'tanggal_selesai_izin']))
-                    <div class="alert alert-warning mt-3">Tidak ada jadwal ditemukan dalam rentang tanggal tersebut.</div>
+                    <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded-lg relative mt-3" role="alert">
+                        <strong class="font-bold">Informasi!</strong>
+                        <span class="block sm:inline">Tidak ada jadwal ditemukan dalam rentang tanggal tersebut.</span>
+                    </div>
                 @endif
             @else
-                <div class="alert alert-warning">Data santri tidak ditemukan untuk akun ini.</div>
+                <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded-lg relative" role="alert">
+                    <strong class="font-bold">Perhatian!</strong>
+                    <span class="block sm:inline">Data santri tidak ditemukan untuk akun ini.</span>
+                </div>
             @endif
         </div>
     </div>
 
     {{-- Riwayat Perizinan --}}
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Riwayat Perizinan</h6>
+    <div class="bg-white shadow-md rounded-lg mb-6">
+        <div class="bg-gray-200 py-3 px-4 rounded-t-lg">
+            <h6 class="font-bold text-indigo-700">Riwayat Perizinan</h6>
         </div>
-        <div class="card-body">
+        <div class="p-4">
             @if ($semuaPerizinan->isEmpty())
-                <div class="alert alert-info text-center">Belum ada riwayat perizinan.</div>
+                <div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded relative text-center" role="alert">
+                    <strong class="font-bold">Informasi!</strong>
+                    <span class="block sm:inline">Belum ada riwayat perizinan.</span>
+                </div>
             @else
-                <div class="table-responsive">
-                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                        <thead>
+                <div class="overflow-x-auto rounded-lg shadow-sm">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-100">
                             <tr>
-                                <th>Tanggal Pengajuan</th>
-                                <th>Jenis Izin</th>
-                                <th>Tanggal Mulai</th>
-                                <th>Tanggal Selesai</th>
-                                <th>Alasan</th>
-                                <th>Status</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider rounded-tl-lg">Tanggal Pengajuan</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Jenis Izin</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Tanggal Mulai</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Tanggal Selesai</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Alasan</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider rounded-tr-lg">Status</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="bg-white divide-y divide-gray-100">
                             @foreach ($semuaPerizinan as $izin)
-                                <tr>
-                                    <td>{{ \Carbon\Carbon::parse($izin->tanggal_pengajuan)->format('d-m-Y') }}</td>
-                                    <td>{{ $izin->jenis_izin }}</td>
-                                    <td>{{ \Carbon\Carbon::parse($izin->tanggal_mulai_izin)->format('d-m-Y') }}</td>
-                                    <td>{{ \Carbon\Carbon::parse($izin->tanggal_selesai_izin)->format('d-m-Y') }}</td>
-                                    <td>{{ $izin->alasan_izin }}</td>
-                                    <td>{{ $izin->status_persetujuan }}</td>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">{{ \Carbon\Carbon::parse($izin->tanggal_pengajuan)->format('d-m-Y') }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $izin->jenis_izin }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ \Carbon\Carbon::parse($izin->tanggal_mulai_izin)->format('d-m-Y') }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ \Carbon\Carbon::parse($izin->tanggal_selesai_izin)->format('d-m-Y') }}</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">{{ $izin->alasan_izin }}</td> {{-- Allow text wrapping --}}
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ getStatusColorClass($izin->status_persetujuan) }}">
+                                            {{ $izin->status_persetujuan }}
+                                        </span>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -150,35 +197,8 @@
         </div>
     </div>
 
-    <a href="{{ route('santri.dashboard') }}" class="btn btn-secondary mt-3">Kembali ke Dashboard</a>
+    <div class="flex justify-center md:justify-start mt-6">
+        <a href="{{ route('santri.dashboard') }}" class="px-5 py-2 bg-gray-400 text-white font-semibold rounded-lg hover:bg-gray-500 transition duration-300 ease-in-out transform hover:scale-105">Kembali ke Dashboard</a>
+    </div>
 </div>
 @endsection
-
-@push('scripts')
-<style>
-    .custom-control-input ~ .custom-control-label::before {
-        height: 1.5rem;
-        width: 1.5rem;
-        border-radius: 0.3rem;
-        border: 2px solid rgba(255,255,255,0.8);
-        background-color: rgba(255,255,255,0.1);
-    }
-
-    .custom-control-input:checked ~ .custom-control-label::before {
-        background-color: #ffffff;
-        border-color: #28a745;
-    }
-
-    .card .badge-light {
-        color: #333;
-    }
-</style>
-
-<script src="https://cdn.datatables.net/1.10.21/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.10.21/js/dataTables.bootstrap4.min.js"></script>
-<script>
-    $(document).ready(function () {
-        $('#dataTable').DataTable();
-    });
-</script>
-@endpush
