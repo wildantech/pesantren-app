@@ -17,7 +17,7 @@ class Pelanggaran extends Model
         'deskripsi_pelanggaran',
         'poin_pelanggaran',
         'tanggal_pelanggaran',
-        'ustadz_pencatat_id',
+        'santri_pencatat_id',
         'tindakan_disipliner',
     ];
 
@@ -25,15 +25,15 @@ class Pelanggaran extends Model
         'tanggal_pelanggaran' => 'date',
     ];
 
-    // Relasi: Pelanggaran (many) to Santri (one)
+    // Relasi: Pelanggaran (many) to Santri (one) - santri pelaku
     public function santri()
     {
         return $this->belongsTo(Santri::class);
     }
 
-    // Relasi: Pelanggaran (many) to Ustadz (one) - ustadz pencatat
-    public function ustadzPencatat()
+    // Relasi: Pelanggaran (many) to Santri (one) - santri pencatat (keamanan)
+    public function santriPencatat()
     {
-        return $this->belongsTo(Ustadz::class, 'ustadz_pencatat_id');
+        return $this->belongsTo(Santri::class, 'santri_pencatat_id');
     }
 }

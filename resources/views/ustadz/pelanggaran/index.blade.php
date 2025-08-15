@@ -9,7 +9,9 @@
     <div class="bg-white shadow-md rounded-lg mb-6"> {{-- Mengganti card shadow mb-4 --}}
         <div class="bg-gray-200 py-3 px-4 rounded-t-lg flex justify-between items-center"> {{-- Mengganti card-header, d-flex, justify-content-between, align-items-center --}}
             <h6 class="font-bold text-indigo-700">Daftar Pelanggaran</h6> {{-- Mengganti m-0 font-weight-bold text-primary --}}
-            <a href="#" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition duration-300 ease-in-out transform hover:scale-105">Catat Pelanggaran Baru</a> {{-- Mengganti btn btn-primary btn-sm --}}
+          <a href="{{ route('admin.pelanggaran.create') }}" class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-md hover:bg-indigo-700 transition">
+            + Catat Pelanggaran Baru
+        </a>{{-- Mengganti btn btn-primary btn-sm --}}
         </div>
         <div class="p-4"> {{-- Mengganti card-body --}}
             @if (isset($pelanggarans) && $pelanggarans->isNotEmpty())

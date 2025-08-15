@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Auth;
 class HafalanSantriController extends Controller
 {
     /**
-     * Menampilkan daftar santri di kelas yang diampu ustadz untuk input hafalan.
+     * Tampilkan daftar santri di kelas yang diampu ustadz untuk input hafalan.
      */
     public function index()
     {
@@ -26,18 +26,17 @@ class HafalanSantriController extends Controller
 
         $kelas = $ustadz->kelasWali;
         $santriInClass = Santri::where('kelas_id', $kelas->id)
-                               ->with(['hafalanSantri.jenisHafalanMaster', 'hafalanSantri.lastUpdatedBy'])
-                               ->orderBy('nama_lengkap')
-                               ->get();
+            ->with(['hafalanSantri.jenisHafalanMaster', 'hafalanSantri.lastUpdatedByUstadz'])
+            ->orderBy('nama_lengkap')
+            ->get();
 
         $kitabHafalan = MataPelajaran::where('is_hafalan_book', true)->get();
 
-        // UBAH BARIS INI:
         return view('ustadz.hafalan.santri.index', compact('santriInClass', 'kelas', 'kitabHafalan'));
     }
 
     /**
-     * Menampilkan form untuk menginput/mengedit progress hafalan santri.
+     * Tampilkan form input/edit progress hafalan santri.
      */
     public function editProgress(Santri $santri)
     {
@@ -51,14 +50,37 @@ class HafalanSantriController extends Controller
         $kitabHafalan = MataPelajaran::where('is_hafalan_book', true)->get();
         $santriHafalan = HafalanSantri::where('santri_id', $santri->id)->get()->keyBy('jenis_hafalan_master_id');
 
-        // UBAH BARIS INI (perhatikan typo 'progres' di nama file panjenengan):
-        return view('ustadz.hafalan.santri.edit_progres', compact('santri', 'kitabHafalan', 'santriHafalan'));
-        // SANGAT DISARANKAN: Ganti nama file 'edit_progres.blade.php' menjadi 'edit_progress.blade.php'
-        // Lalu ubah baris di atas menjadi: return view('ustadz.hafalan.santri.edit_progress', ...);
+        $hafalanSantri = HafalanSantri::where('santri_id', $santri->id)
+            ->with('jenisHafalanMaster')
+            ->get();
+
+        $chartData = $hafalanSantri->map(function($hafalan) {
+            $target = $hafalan->jenisHafalanMaster->target_point ?? 0;
+            $progress = $hafalan->progress_point ?? 0;
+            $percentage = $target > 0 ? ($progress / $target) * 100 : 0;
+            return [
+                'nama_kitab' => $hafalan->jenisHafalanMaster->nama_mapel ?? '-',
+                'progress_point' => $progress,
+                'total_target_units' => $target,
+                'unit_type' => $hafalan->jenisHafalanMaster->unit_type ?? 'Bait',
+                'percentage' => $percentage,
+            ];
+        });
+
+        return view('ustadz.hafalan.santri.edit_progress', compact('santri', 'kitabHafalan', 'santriHafalan', 'chartData'));
     }
 
     /**
-     * Menyimpan atau memperbarui progress hafalan santri.
+     * Shortcut edit by id.
+     */
+    public function edit($id)
+    {
+        $santri = Santri::findOrFail($id);
+        return $this->editProgress($santri);
+    }
+
+    /**
+     * Simpan atau update progress hafalan santri.
      */
     public function storeUpdateProgress(Request $request, Santri $santri)
     {
@@ -77,6 +99,7 @@ class HafalanSantriController extends Controller
         ]);
 
         foreach ($request->input('progress') as $data) {
+            \Log::info('Update Hafalan:', $data);
             HafalanSantri::updateOrCreate(
                 [
                     'santri_id' => $santri->id,
@@ -90,7 +113,6 @@ class HafalanSantriController extends Controller
             );
         }
 
-        // UBAH BARIS INI:
         return redirect()->route('ustadz.hafalan_santri.index')->with('success', 'Progress hafalan ' . $santri->nama_lengkap . ' berhasil diperbarui!');
     }
 }

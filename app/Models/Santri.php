@@ -56,8 +56,7 @@ class Santri extends Model
     }
 
     // Relasi: Santri (one) to HafalanSantri (many)
- 
-     public function hafalanSantri(): HasMany
+    public function hafalanSantri()
     {
         return $this->hasMany(HafalanSantri::class, 'santri_id');
     }
@@ -113,5 +112,9 @@ public function wali()
      public function jadwalPengurus(): MorphToMany
     {
         return $this->morphToMany(JadwalPengurus::class, 'anggota', 'jadwal_pengurus_anggota');
+    }
+     public function pembayaran()
+    {
+        return $this->hasMany(Pembayaran::class);
     }
 }

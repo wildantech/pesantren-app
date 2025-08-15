@@ -17,13 +17,18 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.pembayaran.store') }}" method="POST" enctype="multipart/form-data">
+    {{-- PENTING: Perubahan di sini! Action form dinamis --}}
+    {{-- Menggunakan Auth::user()->isAdmin() untuk menentukan rute store --}}
+    <form action="{{ Auth::user()->isAdmin() ? route('admin.pembayaran.store') : route('bendahara.pembayaran.store') }}"
+          method="POST"
+          enctype="multipart/form-data">
         @csrf
 
         <div class="mb-4">
             <label for="santri_id" class="block text-gray-700 text-sm font-bold mb-2">Santri</label>
             <select class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-indigo-500 @error('santri_id') border-red-500 @enderror" id="santri_id" name="santri_id" required>
                 <option value="">Pilih Santri</option>
+                {{-- Pastikan variabel ini bernama $santri (singular) sesuai controller --}}
                 @foreach ($santri as $s)
                     <option value="{{ $s->id }}" {{ old('santri_id') == $s->id ? 'selected' : '' }}>
                         {{ $s->nama_lengkap }} (NISN: {{ $s->nisn }})
@@ -60,7 +65,7 @@
 
         <div class="mb-4">
             <label for="tanggal_bayar" class="block text-gray-700 text-sm font-bold mb-2">Tanggal Pembayaran</label>
-            <input type="date" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-indigo-500 @error('tanggal_bayar') border-red-500 @enderror" id="tanggal_bayar" name="tanggal_bayar" value="{{ old('tanggal_bayar') }}" required>
+            <input type="date" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-indigo-500 @error('tanggal_bayar') border-red-500 @enderror" id="tanggal_bayar" name="tanggal_bayar" value="{{ old('tanggal_bayar', \Carbon\Carbon::now()->format('Y-m-d')) }}" required>
             @error('tanggal_bayar')
                 <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
             @enderror
@@ -87,6 +92,7 @@
                 <option value="Lunas" {{ old('status_pembayaran') == 'Lunas' ? 'selected' : '' }}>Lunas</option>
                 <option value="Belum Lunas" {{ old('status_pembayaran') == 'Belum Lunas' ? 'selected' : '' }}>Belum Lunas</option>
                 <option value="Sebagian" {{ old('status_pembayaran') == 'Sebagian' ? 'selected' : '' }}>Sebagian</option>
+                <option value="Ditolak" {{ old('status_pembayaran') == 'Ditolak' ? 'selected' : '' }}>Ditolak</option>
             </select>
             @error('status_pembayaran')
                 <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
@@ -96,6 +102,7 @@
         <div class="mb-4">
             <label for="bukti_pembayaran" class="block text-gray-700 text-sm font-bold mb-2">Bukti Pembayaran (Opsional)</label>
             <input type="file" class="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 @error('bukti_pembayaran') border-red-500 @enderror" id="bukti_pembayaran" name="bukti_pembayaran">
+            <p class="mt-1 text-sm text-gray-500">JPG, JPEG, PNG, PDF (Max 2MB)</p>
             @error('bukti_pembayaran')
                 <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
             @enderror
@@ -125,7 +132,8 @@
             <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition">
                 Simpan
             </button>
-            <a href="{{ route('admin.pembayaran.index') }}" class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition">
+            {{-- Menggunakan Auth::user()->isAdmin() untuk menentukan rute kembali --}}
+            <a href="{{ Auth::user()->isAdmin() ? route('admin.pembayaran.index') : route('bendahara.pembayaran.index') }}" class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition">
                 Batal
             </a>
         </div>

@@ -31,7 +31,7 @@
             <h6 class="font-bold text-indigo-700">Daftar Pembayaran</h6>
         </div>
         <div class="p-4">
-            @if ($pembayarans->isEmpty())
+            @if ($pembayaran->isEmpty())
                 <div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded relative text-center" role="alert">
                     <strong class="font-bold">Informasi!</strong>
                     <span class="block sm:inline">Belum ada data pembayaran tersedia untuk anak Anda.</span>
@@ -49,7 +49,7 @@
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-100">
-                            @foreach ($pembayarans as $pembayaranItem)
+                            @foreach ($pembayaran as $pembayaranItem)
                                 <tr class="hover:bg-gray-50">
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">{{ $pembayaranItem->jenis_pembayaran ?? '-' }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">Rp {{ number_format($pembayaranItem->jumlah_bayar ?? 0, 0, ',', '.') }}</td>

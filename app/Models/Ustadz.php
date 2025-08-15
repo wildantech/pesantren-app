@@ -4,14 +4,23 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon;
+use Carbon\Carbon; // Pastikan ini digunakan jika ada operasi tanggal yang spesifik
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+
+// Import model yang dibutuhkan
 use App\Models\User;
 use App\Models\Kelas;
-use Illuminate\Database\Eloquent\Relations\MorphToMany; 
-
+use App\Models\MataPelajaran;
+use App\Models\JadwalPelajaran;
+use App\Models\Pelanggaran;
+use App\Models\Perizinan;
+use App\Models\Nilai;
+use App\Models\HafalanSantri;
+use App\Models\JadwalPengurus;
 
 class Ustadz extends Model
 {
@@ -21,9 +30,8 @@ class Ustadz extends Model
     protected $table = 'ustadz';
 
     // Kolom-kolom yang dapat diisi secara massal (mass assignable)
-    // Pastikan kolom-kolom ini sesuai dengan struktur tabel 'ustadz' panjenengan.
     protected $fillable = [
-        'user_id',          // Foreign key untuk relasi ke model User
+        'user_id',           // Foreign key untuk relasi ke model User
         'nip',
         'nama_lengkap',
         'jenis_kelamin',
@@ -35,9 +43,8 @@ class Ustadz extends Model
         'spesialisasi',
         'status_aktif',
         'foto_profil',
-        'kelas_id',         // Ditambahkan kembali jika kolom ini ada di tabel 'ustadz'
-                            // dan digunakan untuk menunjuk kelas utama ustadz ini.
-                            // Jika tidak ada atau tidak digunakan, bisa dihapus.
+        'kelas_id',          // Jika Ustadz secara langsung ditugaskan ke satu Kelas.
+                             // Jika ini hanya untuk wali kelas, gunakan relasi 'kelasWali' saja.
     ];
 
     // Atribut yang harus di-cast ke tipe data tertentu
@@ -49,7 +56,6 @@ class Ustadz extends Model
      * Relasi dengan model User.
      * Setiap entri Ustadz terhubung ke satu User.
      * Foreign key 'user_id' di tabel 'ustadz' merujuk ke 'id' di tabel 'users'.
-     * Ini penting untuk otentikasi dan data pengguna dasar.
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
@@ -71,13 +77,11 @@ class Ustadz extends Model
         return $this->hasOne(Kelas::class, 'mustahiq_id');
     }
 
-    // Di App\Models\Ustadz.php
-
     /**
-     * Relasi dengan model Kelas jika Ustadz secara langsung ditugaskan ke satu Kelas.
-     * Ini digunakan jika ada kolom 'kelas_id' di tabel 'ustadz' yang menunjuk ke 'id' di tabel 'kelas'.
-     * Relasi ini berbeda dengan 'kelasWali' yang menunjuk dari tabel 'kelas' ke 'ustadz'.
-     * Hapus metode ini jika kolom 'kelas_id' tidak ada di tabel 'ustadz' atau tidak digunakan.
+     * Relasi dengan model Kelas jika Ustadz secara langsung ditugaskan ke satu Kelas
+     * melalui kolom 'kelas_id' di tabel 'ustadz'.
+     * Catatan: Jika 'kelasWali' adalah relasi utama untuk wali kelas, relasi ini mungkin redundan
+     * atau digunakan untuk tujuan lain (misalnya, Ustadz mengajar di kelas tertentu tetapi bukan wali kelasnya).
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
@@ -87,7 +91,7 @@ class Ustadz extends Model
     }
 
     /**
-     * Relasi: Ustadz (one) to MataPelajaran (many) - sebagai pengampu.
+     * Relasi: Ustadz (one) ke MataPelajaran (many) - sebagai pengampu.
      * Satu Ustadz dapat mengampu banyak MataPelajaran.
      * Foreign key 'ustadz_pengampu_id' di tabel 'mata_pelajaran' merujuk ke 'id' di tabel 'ustadz'.
      *
@@ -99,7 +103,7 @@ class Ustadz extends Model
     }
 
     /**
-     * Relasi: Ustadz (one) to JadwalPelajaran (many).
+     * Relasi: Ustadz (one) ke JadwalPelajaran (many).
      * Ini merepresentasikan jadwal-jadwal pelajaran yang diajar oleh ustadz ini.
      * Satu Ustadz dapat memiliki banyak JadwalPelajaran.
      * Foreign key 'ustadz_id' di tabel 'jadwal_pelajaran' merujuk ke 'id' di tabel 'ustadz'.
@@ -112,7 +116,7 @@ class Ustadz extends Model
     }
 
     /**
-     * Relasi: Ustadz (one) to Pelanggaran (many) - sebagai pencatat.
+     * Relasi: Ustadz (one) ke Pelanggaran (many) - sebagai pencatat.
      * Satu Ustadz dapat mencatat banyak Pelanggaran.
      * Foreign key 'ustadz_pencatat_id' di tabel 'pelanggaran' merujuk ke 'id' di tabel 'ustadz'.
      *
@@ -124,7 +128,7 @@ class Ustadz extends Model
     }
 
     /**
-     * Relasi: Ustadz (one) to Perizinan (many) - sebagai penyetuju.
+     * Relasi: Ustadz (one) ke Perizinan (many) - sebagai penyetuju.
      * Satu Ustadz dapat menyetujui banyak Perizinan.
      * Foreign key 'ustadz_penyetuju_id' di tabel 'perizinan' merujuk ke 'id' di tabel 'ustadz'.
      *
@@ -136,7 +140,7 @@ class Ustadz extends Model
     }
 
     /**
-     * Relasi: Ustadz (one) to Nilai (many) - sebagai pencatat.
+     * Relasi: Ustadz (one) ke Nilai (many) - sebagai pencatat.
      * Satu Ustadz dapat mencatat banyak Nilai.
      * Foreign key 'ustadz_pencatat_id' di tabel 'nilai' merujuk ke 'id' di tabel 'ustadz'.
      *
@@ -148,23 +152,44 @@ class Ustadz extends Model
     }
 
     /**
-     * Relasi: Ustadz (one) to HafalanSantri (many) - sebagai pencatat/pengupdate.
+     * Relasi: Ustadz (one) ke HafalanSantri (many) - sebagai pencatat/pengupdate.
      * Digunakan jika ada kolom di tabel 'hafalan_santri' yang menunjuk ke 'id' ustadz.
-     * Contoh foreign key: 'ustadz_pencatat_id' atau 'ustadz_id'.
-     * Sesuaikan 'foreign_key' dengan nama kolom yang sebenarnya di tabel 'hafalan_santri'.
-     * Hapus metode ini jika HafalanSantri tidak memiliki foreign key yang menunjuk ke Ustadz
-     * secara langsung (misalnya, hanya melalui User).
      *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function hafalanSantriDicatat(): HasMany
     {
-        // Ganti 'ustadz_pencatat_id' jika nama kolom di tabel 'hafalan_santri' berbeda
         return $this->hasMany(HafalanSantri::class, 'ustadz_pencatat_id');
     }
 
-     public function jadwalPengurus(): MorphToMany
+    /**
+     * Relasi Many-to-Many Polimorfik ke JadwalPengurus.
+     * Digunakan jika Ustadz dapat menjadi 'anggota' dari berbagai JadwalPengurus.
+     * Tabel pivot: 'jadwal_pengurus_anggota', morph name: 'anggota'.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphToMany
+     */
+    public function jadwalPengurus(): MorphToMany
     {
+        // 'anggota' adalah nama relasi polimorfik, 'jadwal_pengurus_anggota' adalah nama tabel pivot
         return $this->morphToMany(JadwalPengurus::class, 'anggota', 'jadwal_pengurus_anggota');
+    }
+
+    /**
+     * Relasi HasManyThrough untuk mendapatkan Kelas yang diajar oleh Ustadz ini
+     * melalui tabel perantara JadwalPelajaran.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough
+     */
+    public function kelassYangDiajar(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Kelas::class,           // Model akhir yang ingin diakses (Kelas)
+            JadwalPelajaran::class, // Model perantara (JadwalPelajaran)
+            'ustadz_id',            // Foreign key di tabel JadwalPelajaran yang merujuk ke Ustadz
+            'id',                   // Foreign key di tabel Kelas yang merujuk ke JadwalPelajaran (ini adalah PK Kelas)
+            'id',                   // Local key di tabel Ustadz
+            'kelas_id'              // Local key di tabel JadwalPelajaran yang merujuk ke Kelas
+        )->distinct(); // Menggunakan distinct() untuk menghindari duplikasi kelas jika Ustadz mengajar di kelas yang sama beberapa kali
     }
 }

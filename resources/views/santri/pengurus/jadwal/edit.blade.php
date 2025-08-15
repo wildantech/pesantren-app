@@ -43,7 +43,22 @@
                     <p class="text-red-500 text-xs italic mt-2">{{ $message }}</p>
                 @enderror
             </div>
-
+{{-- Hari Jadwal --}}
+<div class="mb-4">
+    <label for="hari" class="block text-gray-700 text-sm font-bold mb-2">Hari:</label>
+    <select name="hari" id="hari"
+            class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 @error('hari') border-red-500 @enderror" required>
+        <option value="">Pilih Hari</option>
+        @foreach ($daysOfWeek as $hari)
+            <option value="{{ $hari }}" {{ old('hari', $jadwalPengurus->hari) == $hari ? 'selected' : '' }}>
+                {{ $hari }}
+            </option>
+        @endforeach
+    </select>
+    @error('hari')
+        <p class="text-red-500 text-xs italic mt-2">{{ $message }}</p>
+    @enderror
+</div>
             {{-- Jenis Jadwal --}}
             <div class="mb-4">
                 <label for="jenis_jadwal" class="block text-gray-700 text-sm font-bold mb-2">Jenis Jadwal:</label>

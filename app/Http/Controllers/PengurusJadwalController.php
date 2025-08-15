@@ -18,36 +18,35 @@ class PengurusJadwalController extends Controller
      * Menampilkan daftar jadwal yang dibuat oleh pengurus yang sedang login.
      * Halaman ini ditujukan untuk pengurus melihat dan mengelola jadwalnya sendiri.
      */
-    public function index()
-    {
-        $user = Auth::user();
+   public function index()
+{
+    $user = Auth::user();
 
-        if (!$user) {
-            return redirect()->route('login')->with('error', 'Anda harus login untuk mengakses halaman ini.');
-        }
-
-        $santri = $user->santri;
-        if (!$santri) {
-            return redirect()->route('dashboard')->with('error', 'Data santri tidak ditemukan untuk akun ini.');
-        }
-
-        $pengurusAktif = Kepengurusan::where('santri_id', $santri->id)
-                                     ->where('is_active', true)
-                                     ->first();
-
-        if (!$pengurusAktif) {
-            // Mengarahkan ke dashboard santri jika tidak memiliki peran pengurus aktif
-            return redirect()->route('santri.dashboard')->with('info', 'Anda tidak memiliki peran pengurus aktif untuk melihat halaman ini.');
-        }
-
-        $mySchedules = JadwalPengurus::where('kepengurusan_id', $pengurusAktif->id)
-                                     ->with(['kepengurusan.santri', 'santriAnggota', 'ustadzAnggota'])
-                                     ->latest('tanggal')
-                                     ->orderBy('waktu', 'desc')
-                                     ->paginate(10);
-
-        return view('santri.pengurus.jadwal.index', compact('pengurusAktif', 'mySchedules'));
+    if (!$user) {
+        return redirect()->route('login')->with('error', 'Anda harus login untuk mengakses halaman ini.');
     }
+
+    $santri = $user->santri;
+    if (!$santri) {
+        return redirect()->route('dashboard')->with('error', 'Data santri tidak ditemukan untuk akun ini.');
+    }
+
+    $pengurusAktif = Kepengurusan::where('santri_id', $santri->id)
+                                 ->where('is_active', true)
+                                 ->first();
+
+    if (!$pengurusAktif) {
+        return redirect()->route('santri.dashboard')->with('info', 'Anda tidak memiliki peran pengurus aktif untuk melihat halaman ini.');
+    }
+
+    $mySchedules = JadwalPengurus::where('kepengurusan_id', $pengurusAktif->id)
+                                 ->with(['kepengurusan.santri', 'santriAnggota', 'ustadzAnggota'])
+                                 ->orderByRaw("FIELD(hari, 'Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu')")
+                                 ->orderBy('waktu', 'asc')
+                                 ->paginate(10);
+
+    return view('santri.pengurus.jadwal.index', compact('pengurusAktif', 'mySchedules'));
+}
 
     /**
      * Menampilkan form untuk membuat jadwal oleh pengurus.
@@ -56,98 +55,103 @@ class PengurusJadwalController extends Controller
      * @return \Illuminate\View\View|\Illuminate\Http\RedirectResponse
      */
     public function create(Request $request)
-    {
-        $user = Auth::user();
-        $santriPengurus = $user->santri;
+{
+    $user = Auth::user();
+    $santriPengurus = $user->santri;
 
-        if (!$santriPengurus) {
-            return redirect()->route('santri.dashboard')->with('error', 'Data santri tidak ditemukan.');
-        }
-
-        $pengurusAktif = Kepengurusan::where('santri_id', $santriPengurus->id)
-                                     ->where('is_active', true)
-                                     ->first();
-
-        if (!$pengurusAktif) {
-            // Mengarahkan ke dashboard santri jika tidak memiliki peran pengurus aktif
-            return redirect()->route('santri.dashboard')->with('info', 'Anda tidak memiliki jabatan kepengurusan aktif untuk membuat jadwal.');
-        }
-
-        $availableJadwalTypes = [];
-        $membersToSelect = collect();
-
-        $genderFilter = null;
-        if ($pengurusAktif->divisi === 'putra') {
-            $genderFilter = 'Laki-laki';
-        } elseif ($pengurusAktif->divisi === 'putri') {
-            $genderFilter = 'Perempuan';
-        }
-
-        $daysOfWeek = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-        $waktuSholatOptions = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
-        $waktuDapurOptions = ['Siang', 'Malam'];
-        $waktuKebersihanOptions = ['Pagi', 'Sore'];
-
-
-        switch ($pengurusAktif->jabatan) {
-            case 'takmir':
-                $availableJadwalTypes = ['Imam Sholat', 'Imam Mujahadah Maghrib', 'Imam Mujahadah Malam', 'Adzan'];
-                $ustadzMembers = Ustadz::all();
-                $santriMembers = Santri::all();
-                $membersToSelect = $ustadzMembers->map(function($member) {
-                    return ['id' => 'ustadz_' . $member->id, 'nama_lengkap' => $member->nama_lengkap . ' (Ustadz)'];
-                })->merge($santriMembers->map(function($member) {
-                    return ['id' => 'santri_' . $member->id, 'nama_lengkap' => $member->nama_lengkap . ' (Santri)'];
-                }));
-                break;
-            case 'kebersihan':
-                $availableJadwalTypes = ['Jadwal Piket Kebersihan Pondok', 'Jadwal Piket Kebersihan MA'];
-                $querySantri = Santri::query();
-                if ($genderFilter) {
-                    $querySantri->where('jenis_kelamin', $genderFilter);
-                }
-                $membersToSelect = $querySantri->get();
-                break;
-            case 'dapur':
-                $availableJadwalTypes = ['Jadwal Piket Dapur', 'Menu Makanan'];
-                $querySantri = Santri::query();
-                if ($genderFilter) {
-                    $querySantri->where('jenis_kelamin', $genderFilter);
-                }
-                $membersToSelect = $querySantri->get();
-                break;
-            case 'keamanan':
-                $availableJadwalTypes = ['Jadwal Jaga Malam'];
-                $querySantri = Santri::query();
-                if ($genderFilter) {
-                    $querySantri->where('jenis_kelamin', $genderFilter);
-                }
-                $membersToSelect = $querySantri->get();
-                break;
-            case 'bendahara':
-                $availableJadwalTypes = ['Jadwal Penarikan Kas', 'Laporan Keuangan'];
-                $querySantri = Santri::query();
-                if ($genderFilter) {
-                    $querySantri->where('jenis_kelamin', $genderFilter);
-                }
-                $membersToSelect = $querySantri->get();
-                break;
-            case 'sekretaris':
-                $availableJadwalTypes = ['Jadwal Rapat', 'Pengumpulan Laporan'];
-                $querySantri = Santri::query();
-                if ($genderFilter) {
-                    $querySantri->where('jenis_kelamin', $genderFilter);
-                }
-                $membersToSelect = $querySantri->get();
-                break;
-            default:
-                // Mengarahkan ke rute index jadwal pengurus
-                return redirect()->route('santri.pengurus.jadwal.index')->with('error', 'Jabatan Anda tidak memiliki hak untuk membuat jadwal.');
-        }
-
-        return view('santri.pengurus.jadwal.create', compact('pengurusAktif', 'availableJadwalTypes', 'membersToSelect', 'daysOfWeek', 'waktuSholatOptions', 'waktuDapurOptions', 'waktuKebersihanOptions'));
+    if (!$santriPengurus) {
+        return redirect()->route('santri.dashboard')
+                         ->with('error', 'Data santri tidak ditemukan.');
     }
 
+    $pengurusAktif = Kepengurusan::where('santri_id', $santriPengurus->id)
+                                 ->where('is_active', true)
+                                 ->first();
+
+    if (!$pengurusAktif) {
+        return redirect()->route('santri.dashboard')
+                         ->with('info', 'Anda tidak memiliki jabatan kepengurusan aktif untuk membuat jadwal.');
+    }
+
+    // Pilihan hari tetap mingguan
+    $daysOfWeek = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
+    // Pilihan waktu tambahan untuk tiap jenis
+    $waktuSholatOptions = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
+    $waktuDapurOptions = ['Siang', 'Malam'];
+    $waktuKebersihanOptions = ['Pagi', 'Sore'];
+
+    $availableJadwalTypes = [];
+    $jenisJadwalOptions = []; // untuk dikirim ke Blade dropdown
+    $membersToSelect = collect(); // daftar anggota yang bisa dipilih
+
+    $genderFilter = $pengurusAktif->divisi === 'putri' ? 'Perempuan' : 'Laki-laki';
+
+    // Switch berdasarkan jabatan
+    switch ($pengurusAktif->jabatan) {
+        case 'takmir':
+            $availableJadwalTypes = ['Imam Sholat', 'Imam Mujahadah Maghrib', 'Imam Mujahadah Malam', 'Adzan'];
+            $ustadzMembers = Ustadz::all();
+            $santriMembers = Santri::all();
+            $membersToSelect = $ustadzMembers->map(fn($m) => [
+                'id' => 'ustadz_' . $m->id,
+                'nama_lengkap' => $m->nama_lengkap . ' (Ustadz)'
+            ])->merge(
+                $santriMembers->map(fn($m) => [
+                    'id' => 'santri_' . $m->id,
+                    'nama_lengkap' => $m->nama_lengkap . ' (Santri)'
+                ])
+            );
+            break;
+
+        case 'kebersihan':
+            $availableJadwalTypes = ['Jadwal Piket Kebersihan Pondok', 'Jadwal Piket Kebersihan MA'];
+            $membersToSelect = Santri::where('jenis_kelamin', $genderFilter)->get();
+            break;
+
+        case 'dapur':
+            $availableJadwalTypes = ['Jadwal Piket Dapur', 'Menu Makanan'];
+            $membersToSelect = Santri::where('jenis_kelamin', $genderFilter)->get();
+            break;
+
+        case 'keamanan':
+            $availableJadwalTypes = ['Jadwal Jaga Malam'];
+            $membersToSelect = Santri::where('jenis_kelamin', $genderFilter)->get();
+            break;
+
+        case 'bendahara':
+            $availableJadwalTypes = ['Jadwal Penarikan Kas', 'Laporan Keuangan'];
+            $membersToSelect = Santri::where('jenis_kelamin', $genderFilter)->get();
+            break;
+
+        case 'sekretaris':
+            $availableJadwalTypes = ['Jadwal Rapat', 'Pengumpulan Laporan'];
+            $membersToSelect = Santri::where('jenis_kelamin', $genderFilter)->get();
+            break;
+
+        default:
+            return redirect()->route('santri.pengurus.jadwal.index')
+                             ->with('error', 'Jabatan Anda tidak memiliki hak untuk membuat jadwal.');
+    }
+
+    // Siapkan untuk form create Blade
+    $jenisJadwalOptions = $availableJadwalTypes;
+    $allSantri = Santri::all();
+    $allUstadz = Ustadz::all();
+
+   return view('santri.pengurus.jadwal.create', compact(
+    'pengurusAktif',
+    'availableJadwalTypes',
+    'jenisJadwalOptions', // ⬅️ tambahkan baris ini!
+    'daysOfWeek',
+    'waktuSholatOptions',
+    'waktuDapurOptions',
+    'waktuKebersihanOptions',
+    'membersToSelect',
+    'allSantri',
+    'allUstadz'
+));
+}
     /**
      * Menyimpan jadwal yang dibuat oleh pengurus.
      *
@@ -320,13 +324,13 @@ class PengurusJadwalController extends Controller
             }
 
             $jadwal = JadwalPengurus::create([
-                'kepengurusan_id' => $pengurusAktif->id,
-                'tanggal' => $dateToAssign, // Menggunakan tanggal yang sudah diperbaiki
-                'waktu' => $waktu,
-                'jenis_jadwal' => $request->jenis_jadwal,
-                'deskripsi' => $request->deskripsi,
-                'lokasi' => $request->lokasi,
-            ]);
+    'kepengurusan_id' => $pengurusAktif->id,
+    'hari' => $request->hari, // ✅ ini wajib
+    'waktu' => $waktu,
+    'jenis_jadwal' => $request->jenis_jadwal,
+    'deskripsi' => $request->deskripsi,
+    'lokasi' => $request->lokasi,
+]);
 
             if (!empty($request->assigned_members)) {
                 if ($pengurusAktif->jabatan === 'takmir') {
@@ -469,8 +473,24 @@ class PengurusJadwalController extends Controller
             // Untuk jabatan lain, hanya santri yang ditugaskan
             $selectedMembers = $selectedSantriIds;
         }
+$allSantri = Santri::all();
+$allUstadz = Ustadz::all();
+$jenisJadwalOptions = $availableJadwalTypes; // supaya tidak error di dropdown
 
-        return view('santri.pengurus.jadwal.edit', compact('jadwalPengurus', 'pengurusAktif', 'availableJadwalTypes', 'membersToSelect', 'daysOfWeek', 'waktuSholatOptions', 'waktuDapurOptions', 'waktuKebersihanOptions', 'selectedMembers'));
+return view('santri.pengurus.jadwal.edit', compact(
+    'jadwalPengurus',
+    'pengurusAktif',
+    'availableJadwalTypes',
+    'jenisJadwalOptions',
+    'membersToSelect',
+    'daysOfWeek',
+    'waktuSholatOptions',
+    'waktuDapurOptions',
+    'waktuKebersihanOptions',
+    'selectedMembers',
+    'allSantri', // ⬅️ ditambahkan agar tidak error di Blade
+    'allUstadz'  // ⬅️ ditambahkan agar tidak error di Blade
+));
     }
 
     /**

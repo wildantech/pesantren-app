@@ -26,7 +26,7 @@
                 ['route' => 'admin.kehadiran.index', 'icon' => 'fa-user-check', 'label' => 'Kehadiran'],
                 ['route' => 'admin.nilai.index', 'icon' => 'fa-graduation-cap', 'label' => 'Nilai'],
                 ['route' => 'admin.konten-informasi.index', 'icon' => 'fa-info-circle', 'label' => 'Informasi'],
-                ['route' => 'admin.pengaturan.index', 'icon' => 'fa-cog', 'label' => 'Pengaturan'],
+                ['route' => 'admin.kepengurusan.index', 'icon' => 'fa-cog', 'label' => 'Kepengurusan'],
             ] as $item)
                 <a href="{{ route($item['route']) }}" class="block px-6 py-2 hover:bg-teal-800 transition">
                     <i class="fas {{ $item['icon'] }} mr-2"></i> {{ $item['label'] }}
@@ -50,20 +50,20 @@
         @endif
 
         {{-- WALI SANTRI MENU --}}
-        @if (Auth::check() && Auth::user()->hasRole('Wali Santri'))
-            @foreach ([
-                ['route' => 'wali.pembayaran.index', 'icon' => 'fa-dollar-sign', 'label' => 'Cek Pembayaran'],
-                ['route' => 'wali.nilai.index', 'icon' => 'fa-chart-line', 'label' => 'Lihat Nilai Anak'],
-                ['route' => 'wali.kehadiran.index', 'icon' => 'fa-user-check', 'label' => 'Cek Kehadiran Anak'],
-                ['route' => 'wali.perizinan.index', 'icon' => 'fa-file-signature', 'label' => 'Ajukan Perizinan'],
-                ['route' => 'wali.info', 'icon' => 'fa-child', 'label' => 'Informasi Anak'],
-            ] as $item)
-                <a href="{{ route($item['route']) }}" class="block px-6 py-2 hover:bg-teal-800 transition">
-                    <i class="fas {{ $item['icon'] }} mr-2"></i> {{ $item['label'] }}
-                </a>
-            @endforeach
-        @endif
-
+       @if (Auth::check() && Auth::user()->hasRole('Wali Santri'))
+    @foreach ([
+        ['route' => 'wali.pembayaran.index', 'icon' => 'fa-dollar-sign', 'label' => 'Cek Pembayaran'],
+        ['route' => 'wali.nilai.index', 'icon' => 'fa-chart-line', 'label' => 'Lihat Nilai Anak'],
+        ['route' => 'wali.kehadiran.index', 'icon' => 'fa-user-check', 'label' => 'Cek Kehadiran Anak'],
+        ['route' => 'wali.perizinan.index', 'icon' => 'fa-file-signature', 'label' => 'Ajukan Perizinan'],
+        ['route' => 'wali.info', 'icon' => 'fa-child', 'label' => 'Informasi Anak'],
+        ['route' => 'wali.pelanggaran.index', 'icon' => 'fa-exclamation-triangle', 'label' => 'Lihat Pelanggaran Anak'], // ⬅️ Tambahan baru
+    ] as $item)
+        <a href="{{ route($item['route']) }}" class="block px-6 py-2 hover:bg-teal-800 transition">
+            <i class="fas {{ $item['icon'] }} mr-2"></i> {{ $item['label'] }}
+        </a>
+    @endforeach
+@endif
         {{-- SANTRI MENU --}}
         @if (Auth::check() && Auth::user()->hasRole('Santri'))
             @foreach ([

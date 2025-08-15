@@ -6,6 +6,7 @@ use App\Models\Pelanggaran; // Import Model Pelanggaran
 use App\Models\Santri;       // Import Model Santri
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 
 class PelanggaranController extends Controller
 {
@@ -26,11 +27,18 @@ class PelanggaranController extends Controller
      */
     public function create()
     {
-        $santri = Santri::orderBy('nama_lengkap')->get();
-        $jenis_pelanggaran_options = ['Ringan', 'Sedang', 'Berat'];
-        $ustadz = \App\Models\User::all(); // Tambahkan ini
+        $user = Auth::user();
+        $isKeamanan = $user->santri
+            && $user->santri->kepengurusan()
+                ->where('jabatan', 'Keamanan')
+                ->exists();
 
-        return view('admin.pelanggaran.create', compact('santri', 'jenis_pelanggaran_options', 'ustadz'));
+        if (!$isKeamanan) {
+            abort(403, 'Hanya santri keamanan yang boleh mencatat pelanggaran.');
+        }
+
+        $santriList = \App\Models\Santri::orderBy('nama_lengkap')->get();
+        return view('santri.pelanggaran.create', compact('santriList'));
     }
 
     /**
@@ -39,6 +47,16 @@ class PelanggaranController extends Controller
      */
     public function store(Request $request)
     {
+        $user = Auth::user();
+        $isKeamanan = $user->santri
+            && $user->santri->kepengurusan()
+                ->where('jabatan', 'Keamanan')
+                ->exists();
+
+        if (!$isKeamanan) {
+            abort(403, 'Hanya santri keamanan yang boleh mencatat pelanggaran.');
+        }
+
         $request->validate([
             'santri_id' => 'required|exists:santri,id',
             'tanggal_pelanggaran' => 'required|date',
@@ -50,11 +68,19 @@ class PelanggaranController extends Controller
         ]);
 
         $data = $request->all();
-        $data['ustadz_pencatat_id'] = auth()->user()->id; // Set otomatis
+        
 
-        Pelanggaran::create($data);
+        Pelanggaran::create([
+            'santri_id' => $request->santri_id,
+            'jenis_pelanggaran' => $request->jenis_pelanggaran,
+            'deskripsi_pelanggaran' => $request->deskripsi_pelanggaran,
+            'poin_pelanggaran' => $request->poin_pelanggaran,
+            'tanggal_pelanggaran' => $request->tanggal_pelanggaran,
+            'santri_pencatat_id' => Auth::user()->santri->id, // jika santri keamanan login
+            'tindakan_disipliner' => $request->tindakan_disipliner,
+        ]);
 
-        return redirect()->route('admin.pelanggaran.index')->with('success', 'Data pelanggaran berhasil ditambahkan!');
+      return redirect()->route('santri.pelanggaran')->with('success', 'Data pelanggaran berhasil ditambahkan!');
     }
 
     /**
@@ -64,7 +90,7 @@ class PelanggaranController extends Controller
     public function show(Pelanggaran $pelanggaran)
     {
         $pelanggaran->load('santri');
-        return view('admin.pelanggaran.show', compact('pelanggaran'));
+        return view('santri.pelanggaran', compact('pelanggaran'));
     }
 
     /**
@@ -157,5 +183,22 @@ class PelanggaranController extends Controller
     return view('santri.pelanggaran', compact('pelanggaran'));
 }
 
+public function waliIndex()
+{
+    $wali = Auth::user()->wali;
+
+    if (!$wali) {
+        abort(403, 'Akses tidak sah sebagai wali.');
+    }
+
+    $santriDiasuh = Santri::where('wali_id', $wali->id)->get();
+
+    $pelanggarans = Pelanggaran::whereIn('santri_id', $santriDiasuh->pluck('id'))
+        ->with('santri')
+        ->latest()
+        ->get();
+
+    return view('wali.pelanggaran.index', compact('pelanggarans'));
+}
 }
 

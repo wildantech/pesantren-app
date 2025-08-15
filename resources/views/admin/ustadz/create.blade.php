@@ -3,28 +3,7 @@
 @section('title', 'Tambah Ustadz Baru')
 
 @section('content')
-{{-- HEADER SECTION --}}
-<header class="bg-indigo-600 text-white p-4 shadow-md">
-    <div class="container mx-auto flex justify-between items-center">
-        <a href="#" class="text-2xl font-bold">Manajemen Pondok</a>
-        <nav>
-            <ul class="flex space-x-4">
-                <li><a href="{{ route('admin.dashboard') }}" class="hover:text-indigo-200 transition">Dashboard</a></li>
-                <li><a href="{{ route('admin.santri.index') }}" class="hover:text-indigo-200 transition">Data Santri</a></li>
-                <li><a href="{{ route('admin.perizinan.index') }}" class="hover:text-indigo-200 transition">Perizinan</a></li>
-                <li><a href="{{ route('admin.rekap.pembayaran.index') }}" class="hover:text-indigo-200 transition">Pembayaran</a></li>
-                {{-- Tambahkan link navigasi lain sesuai kebutuhan --}}
-                <li>
-                    <form action="{{ route('logout') }}" method="POST" class="inline">
-                        @csrf
-                        <button type="submit" class="hover:text-indigo-200 transition">Logout</button>
-                    </form>
-                </li>
-            </ul>
-        </nav>
-    </div>
-</header>
-{{-- END HEADER SECTION --}}
+
 
 <div class="container mx-auto px-4 py-8">
     <div class="max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-lg">

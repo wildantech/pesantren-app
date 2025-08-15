@@ -70,10 +70,6 @@
         @endif
     </div>
 
-    {{-- Bagian Cetak Rapor - DIHAPUS DARI SINI, AKAN ADA DI HALAMAN TERPISAH --}}
-    {{-- <div id="raporSection" class="mb-8 bg-white shadow-md rounded-lg p-6"> ... </div> --}}
-
-
     {{-- Fitur Kartu Akses --}}
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
         {{-- Kartu Cetak Rapor (BARU - SEKARANG SEBAGAI LINK) --}}
@@ -91,7 +87,8 @@
             <i class="fas fa-book-reader text-blue-500 mb-3 text-4xl"></i>
             <h5 class="text-xl font-semibold text-gray-800 mb-2">Input Setoran</h5>
             <p class="text-gray-600 mb-4 flex-grow">Kelola progres hafalan santri sesuai mata pelajaran.</p>
-            <a href="{{ route('hafalan_santri.index') }}" class="mt-auto px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition">
+            {{-- PERBAIKAN DI SINI: ustadz.hafalan_santri.index --}}
+            <a href="{{ route('ustadz.hafalan_santri.index') }}" class="mt-auto px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition">
                 Input Setoran
             </a>
         </div>
@@ -102,14 +99,6 @@
             <h5 class="text-xl font-semibold text-gray-800 mb-2">Input Nilai</h5>
             <p class="text-gray-600 mb-4 flex-grow">Masukkan dan kelola nilai santri untuk sesi pembelajaran.</p>
             <a href="{{ route('ustadz.nilai.index') }}" class="mt-auto px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition">Kelola Nilai</a>
-        </div>
-
-        {{-- Catat Pelanggaran --}}
-        <div class="bg-white shadow-md rounded-lg p-6 flex flex-col items-center text-center h-full border-l-4 border-red-500">
-            <i class="fas fa-exclamation-circle text-red-500 mb-3 text-4xl"></i>
-            <h5 class="text-xl font-semibold text-gray-800 mb-2">Catat Pelanggaran</h5>
-            <p class="text-gray-600 mb-4 flex-grow">Laporkan pelanggaran yang dilakukan santri.</p>
-            <a href="{{ route('ustadz.pelanggaran.index') }}" class="mt-auto px-4 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition">Catat Pelanggaran</a>
         </div>
 
         {{-- Input Kehadiran --}}
@@ -202,15 +191,6 @@
                 }
             });
         }
-
-        // Logika Tampilan/Sembunyikan Bagian Rapor (DIHAPUS KARENA SEKARANG MENGARAH KE HALAMAN BARU)
-        // const raporCard = document.getElementById('raporCard');
-        // const raporSection = document.getElementById('raporSection');
-        // if (raporCard && raporSection) {
-        //     raporCard.addEventListener('click', function() {
-        //         raporSection.classList.toggle('hidden');
-        //     });
-        // }
     });
 </script>
 @endpush
